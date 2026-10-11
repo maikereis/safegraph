@@ -1,0 +1,33 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix inst: <http://safegraph.example.org/instances#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+inst:WEG a :Manufacturer ; rdfs:label "WEG S.A." .
+inst:WEG_Motor a :Motor ; rdfs:label "WEG W22 motor" ; :manufacturedBy inst:WEG ;
+    :modelDesignation "W22" ; :hasComponent inst:WEG_Bearing, inst:WEG_Coupling .
+inst:WEG_Bearing a :Bearing ; rdfs:label "WEG drive-end bearing" .
+inst:WEG_Coupling a :MotorCoupling ; rdfs:label "WEG coupling" .
+
+inst:WEG_Alignment a :MaintenanceProcedure ;
+    :appliesToComponent inst:WEG_Coupling ; :describesActivity :InstallationActivity ;
+    :stepText "Align the coupling to within 0.05 mm." ;
+    :sourceManual "WEG IOM Manual §6.5 LEVELING, §6.6 ALIGNMENT" .
+
+inst:WEG_Lockout a :Control ; :describesEquipment inst:WEG_Motor ;
+    :description "Disconnect the motor from the power supply before starting work." ;
+    :sourceManual "WEG IOM Manual §3 SAFETY INSTRUCTIONS" .
+
+inst:WEG_TerminalHazard a :Hazard ; :describesEquipment inst:WEG_Motor ;
+    :description "Terminal box may hold dangerous voltage." ;
+    :sourceManual "WEG IOM Manual §6.9" .
+
+inst:WEG_Overgrease a :FailureCause ; :description "Excess grease" ;
+    :givesRiseToEvent inst:WEG_BearingOverheat ; :sourceManual "WEG IOM Manual §8.2.1, Table 8.1" .
+inst:WEG_BearingOverheat a :FailureMode ; :occursIn inst:WEG_Bearing ; :hasConsequence inst:WEG_Seizure .
+inst:WEG_Seizure :description "Bearing seizure" .
+inst:WEG_OvergreaseRisk a :Risk ; :appliesTo inst:WEG_Motor ; :hasRiskSource inst:WEG_Overgrease .
+
+# A value stored as its own property, not in the step text (as WEG's real 25,000 h interval is).
+inst:WEG_Regrease a :MaintenanceProcedure ; :appliesToComponent inst:WEG_Bearing ;
+    :stepText "Regrease with 11 g at the specified interval." ;
+    :regreasingIntervalHours 25000 ; :sourceManual "WEG IOM Manual Table 8.1 (fixture)" .

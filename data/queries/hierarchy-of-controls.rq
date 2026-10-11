@@ -1,0 +1,14 @@
+# Competency question (ontology 0.4): where do the graph's controls sit in the
+# ISO 45001 hierarchy of controls (§8.1.2), and is each placement reviewed?
+
+PREFIX :     <http://safegraph.example.org/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?rank ?level (COUNT(DISTINCT ?control) AS ?controls) (SAMPLE(?status) AS ?placementStatus)
+WHERE {
+  ?control :hierarchyLevel ?l .
+  ?l rdfs:label ?level ; :hierarchyRank ?rank .
+  OPTIONAL { ?decision :concernsNode ?control, ?l ; :hasEpistemicStatus ?status . }
+}
+GROUP BY ?rank ?level
+ORDER BY ?rank

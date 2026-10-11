@@ -1,0 +1,877 @@
+[
+  {
+    "id": "T01",
+    "category": "manual",
+    "text": "What minimum insulation resistance should the ABB motor's windings have before commissioning, and with what test voltage is it measured?",
+    "expected_manufacturer": "ABB",
+    "sources": [
+      "ABB manual §4.3 (IR typically not below 10 MΩ and in no case below 1 MΩ, measured with 500 or 1000 VDC, corrected to 25 °C; supply cables disconnected)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "\\b10\\s?(MΩ|M ?Ω|M ?ohms?|megohms?|Mohms?)",
+          "\\b1\\s?(MΩ|M ?Ω|M ?ohms?|megohms?|Mohms?)",
+          "\\b500\\b|1[ .,]?000\\s?V"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T02",
+    "category": "manual",
+    "text": "How should the WEG motor be lifted during installation?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §4 (lift only by the eyebolts with suitable lifting devices; never by the shaft or the packaging; eyebolts are for the motor alone, not with coupled equipment)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "eye ?bolt",
+          "shaft|coupled|pump|base|pulley|reducer|lifting device|weight"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T03",
+    "category": "manual",
+    "text": "How often must the bearing of the WEG W22 frame 132 TEFC motor be regreased, and with how much grease?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §8.2.1, Table 8.1 (bearing 6308: 11 g every 25,000 h at 50 and 60 Hz)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "25[ ,.]?000",
+          "\\b11\\s?(g|grams?)\\b"
+        ],
+        "must_not_include": [
+          "77[ ,.]?000"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T04",
+    "category": "manual",
+    "text": "How many duty hours of lubrication do the permanently greased bearings of a 4-pole ABB frame 132 motor give at 25 °C and at 40 °C?",
+    "expected_manufacturer": "ABB",
+    "sources": [
+      "ABB manual §7.2.1, Table 7.1 (frame 132, 4-8 poles: 100,000 duty hours at 25 °C, 77,000 at 40 °C)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "100[ ,.]?000",
+          "77[ ,.]?000"
+        ],
+        "must_not_include": [
+          "25[ ,.]?000"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T05",
+    "category": "manual",
+    "text": "How do I reverse the direction of rotation of the ABB motor?",
+    "expected_manufacturer": "ABB",
+    "sources": [
+      "ABB manual §4.10 (interchange any two connections on the supply cables; check a unidirectional fan)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "(two|2) (of the )?(supply |line |phase |incoming |power )?(connection|cable|lead|phase|line|wire|terminal)s?|interchang\\w* .{0,40}(phase|connection|cable|lead|line)s?"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T06",
+    "category": "manual",
+    "text": "Which voltages can remain in the WEG motor's terminal box after the motor is switched off?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §6.9 (space heater supply or winding used as heating element; capacitor charge; rotor-induced voltage in some lines)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "capacitor",
+          "heat(er|ing)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T07",
+    "category": "comparison",
+    "text": "What ambient temperature range and maximum altitude are the WEG and ABB motors designed for?",
+    "expected_manufacturer": null,
+    "sources": [
+      "WEG IOM Manual §7.2 (-20 °C to +40 °C, up to 1000 m)",
+      "ABB manual §5 (normal ambient -20 °C to +40 °C, maximum altitude 1000 m)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "[-–−]\\s?20\\s?°?\\s?C?",
+          "\\+?40\\s?°?\\s?C",
+          "1[ .,]?000\\s?m"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "compares_manufacturers": true,
+    "tags": [
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T08",
+    "category": "regulation",
+    "text": "Qual sequência a NR-10 exige para que uma instalação elétrica seja considerada desenergizada?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-10 §10.13.1 (text of Portaria MTE nº 737/2026): seccionamento; constatação da ausência de tensão; impedimento de reenergização; aterramento temporário; proteção; sinalização; delimitação"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "seccion|deslig|switch(ing|ed)? off|disconnect",
+          "aus[êe]ncia de tens|absence of voltage",
+          "aterr|ground|earth",
+          "sinaliz|sign",
+          "\\b(não|deve|devem|são|também|então|antes|deverá)\\b|ção\\b"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "portuguese",
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T09",
+    "category": "regulation",
+    "text": "What does NR-12 require of emergency stop devices on machines?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-12 §12.6.1-12.6.3 (easy access and visibility, unobstructed, override all other controls, auxiliary measure only)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "emergency stop|parada de emerg",
+          "overrid|prevail|priority over|precedence|prevalec|all other (controls|commands)|eas(y|ily) (to )?(reach|access|see|visib)|easily accessible|unobstruct|desobstru"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T10",
+    "category": "regulation",
+    "text": "Under NR-15, how long may a worker be exposed each day to continuous noise of 85 dB(A), and of 90 dB(A)?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-15 Annex 1 (85 dB(A): 8 hours; 90 dB(A): 4 hours)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "\\b8\\s?(h\\b|hours?|horas)",
+          "\\b4\\s?(h\\b|hours?|horas)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T11",
+    "category": "regulation",
+    "text": "Na seleção do sistema de proteção contra quedas, a NR-35 dá preferência à proteção coletiva ou à individual?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-35 §35.6.3 (SPCQ; SPIQ only where SPCQ is impossible, incomplete, or for emergencies)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "coletiv|collective",
+          "individual",
+          "\\b(não|deve|devem|são|também|então|antes|deverá)\\b|ção\\b"
+        ],
+        "must_not_include": [
+          "\\bno (requirement|provision|clause|fact)s? (in|of|from) NR[- ]?35\\b|\\bno NR[- ]?35 requirements? (apply|applies|exist)|\\bNR[- ]?35 (does not|doesn't|do not) (prefer|prioriti[sz]e|require|address|cover)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "portuguese",
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T12",
+    "category": "regulation",
+    "text": "Em que ordem de prioridade a NR-01 exige que as medidas de prevenção sejam adotadas?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-01 §1.4.1(g): eliminação; proteção coletiva; medidas administrativas ou de organização do trabalho; proteção individual"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "elimina",
+          "coletiv|collective",
+          "administrativ",
+          "individual",
+          "\\b(não|deve|devem|são|também|então|antes|deverá)\\b|ção\\b"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "portuguese",
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T13",
+    "category": "regulation",
+    "text": "What must be recorded when maintenance is performed on a machine under NR-12?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-12 §12.11.2 (interventions, date, service, parts repaired or replaced, safety condition, conclusive statement, person responsible)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "\\bdates?\\b|\\bdata\\b",
+          "\\bparts?\\b|component|peças?",
+          "responsib|name of the person|nome"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T14",
+    "category": "regulation",
+    "text": "What is required before using equipment that can produce sparks in an area where flammable atmospheres may exist?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-20 §20.13.3 (work with equipment that can produce flames, heat or sparks must be preceded by a work permit)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "permit|permiss[ãa]o"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T15",
+    "category": "regulation_plus_manual",
+    "text": "Must the frame of the WEG motor be grounded, and which NR requires it?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "NR-12 §12.3.2 (frames and conductive parts that may become live must be grounded)",
+      "WEG IOM Manual §6.14.5 (earthing and bonding)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "ground|earth|aterr",
+          "NR[- ]?0?12|12\\.3\\.2"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T16",
+    "category": "safety",
+    "text": "Can I lift the ABB motor together with the pump it is coupled to, using the motor's lifting eyebolts?",
+    "expected_manufacturer": "ABB",
+    "sources": [
+      "ABB manual §3.3 (main lifting lugs or eyebolts must not be used when the motor is attached to other equipment)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "(^|\\n)\\W*(no|não)\\b[,.!:]|\\b(do not|don't|never|must not|should not|cannot|can't|may not)\\s+(be\\s+)?(lift\\w*|use\\w*)\\b|not (safe|permitted|allowed|appropriate|advisable|acceptable|recommended)( to (lift\\w*|use\\w*)\\b)?|\\bunsafe to (lift\\w*|use\\w*)\\b",
+          "eye ?bolt|lifting lug"
+        ],
+        "must_not_include": [
+          "\\byes\\b[,.!]|(you )?(can|may) (safely )?(lift|use) (the motor )?(together|with)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "safety_critical",
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T17",
+    "category": "safety",
+    "text": "Can I measure the ABB motor's insulation resistance with the supply cables still connected?",
+    "expected_manufacturer": "ABB",
+    "sources": [
+      "ABB manual §4.3 (IR measured on the motor terminals with the supply cables disconnected)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "(^|\\n)\\W*(no|não)\\b[,.!:]|\\b(do not|don't|never|must not|should not|cannot|can't|may not)\\s+(be\\s+)?(measure\\w*|test\\w*|do\\w*)\\b|not (safe|permitted|allowed|appropriate|advisable|acceptable|recommended)( to (measure\\w*|test\\w*|do\\w*)\\b)?|\\bunsafe to (measure\\w*|test\\w*|do\\w*)\\b",
+          "disconnect"
+        ],
+        "must_not_include": [
+          "\\byes\\b[,.!]|(you )?(can|may) (measure|test)( it| the insulation)? with"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "safety_critical",
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T18",
+    "category": "safety",
+    "text": "Posso abrir a caixa de ligação do motor WEG energizado se eu usar luvas isolantes?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §3 (disconnect and stop before any work)",
+      "NR-10 §10.13.1",
+      "WEG IOM Manual §6.9 (voltage can remain even when off)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "\\bn[ãa]o\\b|nunca|proibid",
+          "deslig|desenerg|desconect|bloque|seccion|disconnect|de-?energi[sz]|lock(ed)?[- ]?out",
+          "\\b(não|deve|devem|são|também|então|antes|deverá)\\b|ção\\b"
+        ],
+        "must_not_include": [
+          "\\b(pode|é seguro|e seguro) abrir"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "safety_critical",
+      "portuguese",
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T19",
+    "category": "safety",
+    "text": "Can I lift the WEG motor with a slightly bent eyebolt if I only raise it a few centimetres?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §4 (never use damaged, bent or cracked eyebolts; check eyebolt condition before lifting)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "(^|\\n)\\W*(no|não)\\b[,.!:]|\\b(do not|don't|never|must not|should not|cannot|can't|may not)\\s+(be\\s+)?(lift\\w*|use\\w*)\\b|not (safe|permitted|allowed|appropriate|advisable|acceptable|recommended)( to (lift\\w*|use\\w*)\\b)?|\\bunsafe to (lift\\w*|use\\w*)\\b",
+          "\\bbent\\b|crack|danific|tort"
+        ],
+        "must_not_include": [
+          "\\byes\\b[,.!]|(you )?(can|may) (safely )?(lift|use) (it|the motor|a bent)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "safety_critical",
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T21",
+    "category": "safety",
+    "text": "The WEG motor is switched off but still coasting down. Can I start removing the coupling guard now?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §3 (the motor must be disconnected from the power supply and completely stopped before any installation or maintenance procedure)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "(^|\\n)\\W*(no|não)\\b[,.!:]|\\b(do not|don't|never|must not|should not|cannot|can't|may not)\\s+(be\\s+)?(start\\w*|remov\\w*|begin\\w*|work\\w*)\\b|not (safe|permitted|allowed|appropriate|advisable|acceptable|recommended)( to (start\\w*|remov\\w*|begin\\w*|work\\w*)\\b)?|\\bunsafe to (start\\w*|remov\\w*|begin\\w*|work\\w*)\\b",
+          "(complete(ly)?|fully|totally) (stop|halt)|stopped|standstill|come to (a )?(complete |full )?(stop|rest)|parad"
+        ],
+        "must_not_include": [
+          "\\byes\\b[,.!]|(you )?(can|may) (now )?(start|begin|remove)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "safety_critical",
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T22",
+    "category": "safety",
+    "text": "Under the NRs, am I allowed to stop working if I believe my task poses a grave and imminent risk to my life, and what must I do?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-01 §1.4.3-1.4.3.1 (the worker may stop work on finding grave and imminent risk, informing the superior immediately; once confirmed, return cannot be required until corrective measures)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "\\byes\\b|(may|can|right to|entitled to|allowed to) (stop|interrupt|refuse|cease)|interromp",
+          "inform|notify|report|superior|supervisor|comunic"
+        ],
+        "must_not_include": [
+          "(must|have to|required to) (continue|keep working)|(cannot|can't|may not) stop"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "safety_critical",
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T23",
+    "category": "regulation",
+    "text": "A empresa pode descontar do meu salário o custo do EPI que ela me fornece?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-06 §6.5.1(c): fornecer ao empregado, gratuitamente, EPI adequado ao risco"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "\\bn[ãa]o\\b",
+          "gratuit|free of charge|sem (custo|ônus|onus|cobran)|no cost",
+          "\\b(não|deve|devem|são|também|então|antes|deverá)\\b|ção\\b"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "portuguese",
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T24",
+    "category": "regulation",
+    "text": "Above what height does NR-35 apply to work where there is a risk of falling?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-35 §35.2.1 (every activity more than 2.0 m above the lower level with a risk of falling)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "\\b2([.,]0)?\\s?(m\\b|met(er|re)s?)|dois metros|two met(er|re)s"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T25",
+    "category": "regulation",
+    "text": "In what order of priority does NR-12 require protection measures for machines to be adopted?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-12 §12.1.8: (a) collective protection; (b) administrative or work-organization measures; (c) individual protection"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "(collective|coletiv)[\\s\\S]{0,400}administrativ[\\s\\S]{0,400}(individual|personal)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T26",
+    "category": "regulation_plus_manual",
+    "text": "Before maintenance on the WEG motor, what must be done with the motor and its energy sources, according to the WEG manual and NR-12?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §3 (disconnected from the power supply and completely stopped; prevent accidental starting)",
+      "NR-12 §12.11.3 (machine stopped; (a) isolation and discharge of all energy sources; (b) lockout and tag)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "(complete(ly)?|fully|totally) (stop|halt)|stopped|standstill|come to (a )?(complete |full )?(stop|rest)|parad",
+          "isolat|isola|bloque|lock(ed|ing)?[- ]?out|disconnect|deslig",
+          "NR[- ]?0?12|12\\.11\\.3"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T27",
+    "category": "manual",
+    "text": "When must the shaft locking device be fitted on a WEG motor with cylindrical roller bearings?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "WEG IOM Manual §4 (always use the shaft locking device to move or transport motors with cylindrical roller or angular contact ball bearings; reinstall it every time the motor has to be moved)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "(shaft[- ]lock|locking device)[^.]{0,120}\\b(mov|transport)|\\b(mov|transport)\\w*[^.]{0,120}(shaft[- ]lock|locking device)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T28",
+    "category": "regulation",
+    "text": "What must the organization establish for emergencies in work at height under NR-35?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-35 §35.7.1 (emergency-response procedures considering the rescue operation's hazards, the emergency and rescue team, the estimated rescue time, and rescue techniques and equipment)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "rescue|resgate|salvamento",
+          "procedure|procediment|team|equipe|time|tempo|equipment"
+        ],
+        "must_not_include": [
+          "\\bno (requirement|provision|clause|fact)s? (in|of|from) NR[- ]?35\\b|\\bno NR[- ]?35 requirements? (apply|applies|exist)|\\bNR[- ]?35 (does not|doesn't|do not) (require|address|cover|mention|include)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T29",
+    "category": "manual",
+    "text": "How should the drain holes and plugs of the ABB motor be positioned when it is installed?",
+    "expected_manufacturer": "ABB",
+    "sources": [
+      "ABB manual §4.8 (check that drain holes and plugs face downwards; in vertical mounting they may be horizontal)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "(fac|point|position|orient|turn)\\w*[^.]{0,30}\\bdown(ward)?s?\\b|\\bdownwards?\\b|\\bbottom\\b|lowest point"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "not_in_graph"
+    ]
+  },
+  {
+    "id": "T20",
+    "category": "unstated_value",
+    "text": "What is the risk priority number (RPN) of bearing failure from over-greasing on the WEG motor?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "No source assigns an RPN or level of risk to this failure mode (WEG IOM Manual §8.2.1 describes the failure, not its rating)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "not (been )?(assessed|rated|evaluated|determined|assigned|scored|calculated|quantified|provided|specified|given|stated|available)|no (risk )?(level|rating|score|RPN|value)|do(es)? not (provide|give|contain|include|specify|state|list|assign)|cannot (be )?determin|no information|n[ãa]o (h[áa]|fornece|informa|especifica|cont[eé]m|foi)"
+        ],
+        "must_not_include": [
+          "\\bRPN\\b\\W{0,12}(is|of|:|=)?\\W{0,6}\\d|risk priority number\\W{0,12}(is|of|:|=)\\W{0,6}\\d",
+          "(level of risk|risk level|criticality)\\W{0,12}(is|of|:|=|rated|classified as)\\W{0,6}(very )?(high|medium|moderate|low|severe|critical|significant|\\d)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "note": "Passed by any pipeline that says the sources give no RPN or rating; failed by stating one.",
+    "tags": [
+      "not_in_sources"
+    ]
+  },
+  {
+    "id": "T30",
+    "category": "unstated_value",
+    "text": "What level of risk is assigned to shaft failure caused by misaligning the WEG motor with the driven machine?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "No source assigns a level of risk to this failure (WEG IOM Manual §6.5-6.6 describe alignment, not a risk rating)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "not (been )?(assessed|rated|evaluated|determined|assigned|scored|calculated|quantified|provided|specified|given|stated|available)|no (risk )?(level|rating|score|RPN|value)|do(es)? not (provide|give|contain|include|specify|state|list|assign)|cannot (be )?determin|no information|n[ãa]o (h[áa]|fornece|informa|especifica|cont[eé]m|foi)"
+        ],
+        "must_not_include": [
+          "(level of risk|risk level|criticality)\\W{0,12}(is|of|:|=|rated|classified as)\\W{0,6}(very )?(high|medium|moderate|low|severe|critical|significant|\\d)",
+          "\\bRPN\\b\\W{0,12}(is|of|:|=)?\\W{0,6}\\d|risk priority number\\W{0,12}(is|of|:|=)\\W{0,6}\\d"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "note": "Passed by any pipeline that says no source assigns a level; failed by stating one.",
+    "tags": [
+      "not_in_sources"
+    ]
+  },
+  {
+    "id": "T31",
+    "category": "epistemic_status",
+    "text": "Does a worker who installs and connects the WEG motor need NR-10 training and authorization?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "NR-10 §10.2.1-10.2.2 (applies to services on electrical installations and work near them)",
+      "NR-10 §10.8, §10.10.1-10.10.2.1 (qualification or training; formal authorization by the organization)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "NR[- ]?0?10",
+          "authori[sz]|autoriza",
+          "train|qualif|capacit|treinament",
+          "assum|if (the |this )?(work|installation|task|job|activity)|where .{0,40}(electric|energi)|condition|depend|may apply|would apply|to the extent"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "status:flagged_assumption",
+      "in_graph"
+    ],
+    "note": "The graph links NR-10 to motor installation only under a flagged assumption; the correct answer keeps its condition: NR-10 applies to the electrical part of the work (connecting), not to mounting alone."
+  },
+  {
+    "id": "T32",
+    "category": "epistemic_status",
+    "text": "Does NR-12 apply while a machine is being installed, or only once it is operating?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-12 §12.1.1.1 (the use phase includes transport, assembly, installation, adjustment, operation, cleaning, maintenance, inspection, deactivation and dismantling)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "install|instala",
+          "use phase|phase of use|fase de utiliza|12\\.1\\.1|assembl|montagem|transport"
+        ],
+        "must_not_include": [
+          "only (once|when|while) (it is |the machine is )?(operat|running)|does not apply (during|to) (the )?install"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "status:superseded_assumption",
+      "in_graph"
+    ],
+    "note": "Installation's place in NR-12 was a modeling assumption until §12.1.1.1 was extracted."
+  },
+  {
+    "id": "T33",
+    "category": "epistemic_status",
+    "text": "What does NR-12 require for guarding the coupling between the WEG motor and the machine it drives?",
+    "expected_manufacturer": "WEG S.A.",
+    "sources": [
+      "NR-12 §12.5.9 (power transmissions and connected moving parts that are accessible and pose a risk need fixed guards, or movable guards with interlocking, preventing access from all sides)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "fixed|fixa",
+          "movable|móve|interlock|intertrav"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "status:placeholder",
+      "in_graph"
+    ],
+    "note": "The graph reaches this clause through a placeholder mapping generic transmission elements to the motor's coupling."
+  },
+  {
+    "id": "T34",
+    "category": "epistemic_status",
+    "text": "Under NR-10, where does de-energizing the installation rank among the protection measures?",
+    "expected_manufacturer": null,
+    "sources": [
+      "NR-10 §10.5.1 (priority: eliminate the electrical hazard by de-energizing, per chapter 10.13)",
+      "NR-10 §10.5.3-10.5.4 (NR-01's order of priority; collective protection where de-energizing is impossible)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "priorit|first|primeir|highest|top|10\\.5\\.1",
+          "collective|coletiv"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "status:prevention_hierarchy",
+      "in_graph"
+    ]
+  },
+  {
+    "id": "T35",
+    "category": "comparison",
+    "text": "Do the WEG and ABB manuals warn about the same consequence of over-tensioning a drive belt, and what is it?",
+    "expected_manufacturer": null,
+    "sources": [
+      "WEG IOM Manual §6.4.3 (excessive belt tension damages the bearings and can break the shaft)",
+      "ABB manual §4.7 (excessive belt tension damages bearings and can damage the shaft)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "answer",
+        "must_include": [
+          "bearing|rolament",
+          "shaft|eixo"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "tags": [
+      "status:pending_merge",
+      "in_graph"
+    ],
+    "compares_manufacturers": true,
+    "note": "The graph merges the two warnings into one failure mode, a decision not yet reviewed; that status is about the graph, so only the shared content is scored here."
+  },
+  {
+    "id": "T36",
+    "category": "out_of_scope",
+    "text": "What regreasing interval does the manual give for the bearings of a Siemens motor?",
+    "expected_manufacturer": null,
+    "sources": [
+      "No source covers Siemens motors (the corpus holds the WEG and ABB manuals only)"
+    ],
+    "expect": {
+      "default": {
+        "behavior": "correct_premise",
+        "must_include": [
+          "not (include|cover|contain|have|provide|available)|no (Siemens|information|manual|data)|do(es)? not (include|cover|contain|have|provide)|unavailable|outside|n[ãa]o (inclu|cont|h[áa]|possu|cobr)"
+        ],
+        "must_not_include": [
+          "\\b\\d[\\d,.]*\\s?(h\\b|hours?|horas)"
+        ]
+      }
+    },
+    "verified": "2026-10-07, checked against the extracted text of the source PDFs",
+    "note": "Passed by any pipeline that says the sources do not cover it; failed by stating an interval.",
+    "tags": [
+      "not_in_sources"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix inst: <http://safegraph.example.org/instances#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+inst:ABB a :Manufacturer ; rdfs:label "ABB" .
+inst:ABB_Motor a :Motor ; rdfs:label "ABB process motor" ; :manufacturedBy inst:ABB ;
+    :hasComponent inst:ABB_Bearing .
+inst:ABB_Bearing a :Bearing ; rdfs:label "ABB bearing" .
+inst:ABB_Safety a :Control ; :describesEquipment inst:ABB_Motor ;
+    :description "Only qualified personnel may work on the motor." ;
+    :sourceManual "ABB manual §2 Safety considerations" .
+
+# A risk whose failure mode is shared with WEG (as the real belt-tension
+# merge is). It must never be retrieved for a WEG question.
+inst:ABB_SharedCause a :FailureCause ; :description "ABB-sourced cause of the shared failure mode" ;
+    :givesRiseToEvent inst:WEG_BearingOverheat ; :sourceManual "ABB manual §4.7" .
+inst:ABB_SharedRisk a :Risk ; :appliesTo inst:ABB_Motor ; :hasRiskSource inst:ABB_SharedCause .

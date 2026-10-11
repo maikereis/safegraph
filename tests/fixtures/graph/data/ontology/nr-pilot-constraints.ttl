@@ -1,0 +1,44 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix inst: <http://safegraph.example.org/instances#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+inst:ElectricalMaintenanceService rdfs:label "Electrical maintenance service" .
+inst:GenericMachine rdfs:label "Generic machine" ; :genericEquivalentClass :MotorCoupling .
+
+inst:RC_LockoutRequired a :RegulatoryConstraint ;
+    :requiresControl inst:WEG_Lockout ; :hasPredicate :Requires ;
+    :constraintObjectDescription "De-energize and lock out before work." ;
+    :sourceClause "NR-10 §10.6.5" .
+
+inst:RC_Training a :RegulatoryConstraint ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "Workers must be trained." ;
+    :sourceClause "NR-10 §10.13.1" .
+
+inst:RC_InstallScope a :RegulatoryConstraint ;
+    :appliesToActivity :InstallationActivity ;
+    :constraintObjectDescription "Installation is within the use phase." ;
+    :sourceClause "NR-12 §12.1.1.1" .
+
+inst:RC_Manual a :RegulatoryConstraint ;
+    :appliesToEquipment inst:GenericMachine ;
+    :constraintObjectDescription "Machines must have a manual." ;
+    :sourceClause "NR-12 §12.13.1" .
+
+inst:RC_Unrelated a :RegulatoryConstraint ;
+    :appliesToActivity inst:UnrelatedActivity ;
+    :constraintObjectDescription "Unrelated PPE rule." ;
+    :sourceClause "NR-06 §6.1" .
+
+# Ontology 0.3: assumptions are graph data, read by retrieval.
+inst:Assumption_ElectricalService a :ModelingAssumption ;
+    :assumesActivity inst:ElectricalMaintenanceService ;
+    :hasEpistemicStatus :FlaggedAssumption .
+
+inst:Assumption_InstallationScope a :ModelingAssumption ;
+    :assumesActivity :InstallationActivity ;
+    :hasEpistemicStatus :SupersededAssumption ;
+    :supersededBy inst:RC_InstallScope .
+
+inst:Coverage_NR12 a :CoverageGapRecord ; :concernsSource "NR-12" ;
+    :hasEpistemicStatus :KnownCoverageGap ; :description "Only part of NR-12 was extracted." .
