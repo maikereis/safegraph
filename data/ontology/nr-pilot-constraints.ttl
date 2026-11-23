@@ -1,0 +1,826 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix inst: <http://safegraph.example.org/instances#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# SafeGraph -- NR Pilot: Regulatory Constraint Instances
+# 30 constraints across NR-06/10/12/20. Pilot batch, not a full
+# extraction; known gaps are recorded as :CoverageGapRecord nodes.
+#
+# HUMAN VERIFICATION REQUIRED before use beyond pilot/demo: no
+# constraint has yet been reviewed by a safety engineer.
+#################################################################
+
+## --- Generic placeholder Equipment/Activity individuals (Layer 3 stand-ins) ---
+
+inst:ElectricalInstallation a :Equipment ;
+    rdfs:label "Electrical installation (generic)" ;
+    rdfs:comment "Placeholder for any equipment/installation within NR-10's scope, e.g. a motor's electrical supply and control gear." ;
+    :hasEpistemicStatus :Placeholder ;
+    :genericEquivalentClass :Motor, :TerminalBox .
+
+inst:RotatingMachineryWithPowerTransmission a :Equipment ;
+    rdfs:label "Rotating machinery with power transmission (generic)" ;
+    rdfs:comment "Placeholder for equipment with couplings, shafts, belts or gears -- squarely includes any manufacturer's motor coupled to a driven load. Maps onto the new :MotorCoupling / :MotorShaft SystemElement classes once a real motor instance (any brand) exists." ;
+    :hasEpistemicStatus :Placeholder ;
+    :genericEquivalentClass :Motor, :MotorCoupling, :MotorShaft .
+
+inst:ElectricalEquipmentInClassifiedArea a :Equipment ;
+    rdfs:label "Electrical equipment in a classified (flammable-atmosphere) area" ;
+    :hasEpistemicStatus :Placeholder ;
+    rdfs:comment "Deliberately NOT given a :genericEquivalentClass to :Motor: neither WEG_W22_IEC132_Motor nor ABB_LV_IEC132_Motor is asserted as an explosion-proof ('Ex') line, so this constraint correctly does not match either pilot motor. Would map onto a real Ex-rated motor instance once one exists." .
+
+inst:PPESelectionActivity a :Activity ;
+    rdfs:label "PPE selection" .
+
+inst:ElectricalMaintenanceService a :Activity ;
+    rdfs:label "Electrical maintenance / service work" .
+
+inst:MechanicalMaintenanceActivity a :Activity ;
+    rdfs:label "Mechanical maintenance, inspection, adjustment, repair or cleaning" .
+
+## --- Generic placeholder Control individuals ---
+
+inst:LockoutTagoutElectricalProcedure a :Control ;
+    rdfs:label "Electrical de-energization (lockout/tagout) procedure" ;
+    :hasEpistemicStatus :Placeholder ;
+    :derivedFromConstraint inst:NR10_10_13_1 ;
+    rdfs:comment "The 7-step sequence in NR-10 §10.13.1." .
+
+inst:LockoutTagoutMechanicalProcedure a :Control ;
+    rdfs:label "Mechanical/multi-energy lockout procedure" ;
+    :hasEpistemicStatus :Placeholder ;
+    :derivedFromConstraint inst:NR12_12_11_3 ;
+    rdfs:comment "The 5-step sequence in NR-12 §12.11.3(a-e)." .
+
+inst:ArcFlashPPE a :Control ;
+    rdfs:label "Arc-flash protective PPE (per NR-10 Annex IV tables)" ;
+    :hasEpistemicStatus :Placeholder ;
+    :derivedFromConstraint inst:NR10_10_11_1 .
+
+inst:FixedOrInterlockedGuard a :Control ;
+    rdfs:label "Fixed or interlocked guard on power-transmission components" ;
+    :hasEpistemicStatus :Placeholder ;
+    :derivedFromConstraint inst:NR12_12_5_9 .
+
+## --- NR-06: Equipamentos de Proteção Individual ---
+
+inst:NR06_6_5_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-06" ;
+    :sourceClause "NR-06 §6.5.2" ;
+    :hasPredicate :Requires ;
+    :appliesToActivity inst:PPESelectionActivity ;
+    :constraintObjectDescription "The organization must select PPE considering the activity performed, the prevention measures based on identified hazards and assessed occupational risks, the Annex I catalog, exposure-control efficacy, applicable regulatory requirements, worker fit/comfort, and compatibility when several PPE items must be worn together." .
+
+inst:NR06_6_5_1_c a :RegulatoryConstraint ;
+    :sourceNR "NR-06" ;
+    :sourceClause "NR-06 §6.5.1(c)" ;
+    :hasPredicate :Requires ;
+    :appliesToActivity inst:PPESelectionActivity ;
+    :constraintObjectDescription "The organization must supply PPE appropriate to the risk, free of charge, in good condition, whenever the situations described in NR-01 §1.5.5.1.2 apply, respecting the hierarchy of prevention measures." .
+
+## --- NR-10: Segurança em Instalações e Serviços em Eletricidade ---
+
+inst:NR10_10_8_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ;
+    :sourceClause "NR-10 §10.8.1" ;
+    :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "Only a 'qualified worker' -- one who has completed a recognized specific course in the electrical field -- may be treated as qualified for electrical work under this NR." .
+
+inst:NR10_10_10_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ;
+    :sourceClause "NR-10 §10.10.1-10.10.2" ;
+    :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "The organization must formally authorize workers before they may intervene in electrical installations; only formally authorized workers count as 'authorized' under this NR." .
+
+inst:NR10_10_13_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ;
+    :sourceClause "NR-10 §10.13.1" ;
+    :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :requiresControl inst:LockoutTagoutElectricalProcedure ;
+    :constraintObjectDescription "An electrical installation may only be treated as de-energized after: (a) sectioning/switching off, (b) confirming absence of voltage, (c) preventing re-energization, (d) re-confirming absence of voltage before installing temporary grounding with conductor equipotential bonding, (e) protecting nearby energized elements and workers from arc-flash effects, (f) posting re-energization-lockout signage, and (g) delimiting and signposting the work area -- in that order." .
+
+inst:NR10_10_11_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ;
+    :sourceClause "NR-10 §10.11.1-10.11.2" ;
+    :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :requiresControl inst:ArcFlashPPE ;
+    :constraintObjectDescription "Workers performing electrical work, or work near electrical installations, must use PPE specific and adequate to the activity, including arc-flash protective PPE selected per the NR-10 Annex IV tables (valid only under the specific equipment/fault-current/clearing-time/working-distance conditions stated there), in addition to NR-06's general PPE requirements." .
+
+inst:NR10_10_7_8 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ;
+    :sourceClause "NR-10 §10.7.8" ;
+    :hasPredicate :Prohibits ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "Wearing personal metal adornments (jewelry, watches, etc.) during electrical work or work near electrical installations is prohibited; work clothing must not contain conductive materials, except where specifically provided for." .
+
+## --- NR-12: Segurança no Trabalho em Máquinas e Equipamentos ---
+
+inst:NR12_12_11_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ;
+    :sourceClause "NR-12 §12.11.3(a-e)" ;
+    :hasPredicate :Requires ;
+    :appliesToEquipment inst:RotatingMachineryWithPowerTransmission ;
+    :appliesToActivity inst:MechanicalMaintenanceActivity ;
+    :requiresControl inst:LockoutTagoutMechanicalProcedure ;
+    :constraintObjectDescription "Maintenance, inspection, repair, cleaning, and adjustment must be performed by capacitated/qualified/legally-authorized workers, formally authorized by the employer, with the machine stopped and: (a) all energy sources isolated and discharged, visibly or identifiably; (b) mechanical and electrical lockout of all cut-off devices in the 'off' position with a lockout tag showing time, date, reason, and responsible person; (c) measures ensuring no hazard exists downstream of the cut-off points; (d) additional measures for equipment held up only by hydraulic/pneumatic systems; and (e) mechanical retention/locking systems preventing accidental return movement of tilted or articulated open parts." .
+
+inst:NR12_12_5_9 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ;
+    :sourceClause "NR-12 §12.5.9-12.5.9.1" ;
+    :hasPredicate :Requires ;
+    :appliesToEquipment inst:RotatingMachineryWithPowerTransmission ;
+    :requiresControl inst:FixedOrInterlockedGuard ;
+    :constraintObjectDescription "Power-transmission elements and interconnected moving components that are accessible or exposed, and that pose a risk, must have fixed guards or movable guards with interlock devices preventing access from all sides; where the transmission has significant inertia, the interlock must include a lockout mechanism, not just a stop-on-open switch." .
+
+inst:NR12_12_11_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ;
+    :sourceClause "NR-12 §12.11.1" ;
+    :hasPredicate :Requires ;
+    :appliesToActivity inst:MechanicalMaintenanceActivity ;
+    :constraintObjectDescription "Machines and equipment must be maintained according to the form and periodicity determined by the manufacturer, performed by a legally qualified or authorized professional, per applicable national or international technical standards." ;
+    rdfs:comment "Cross-layer hook: the NR sets the obligation, each manual sets the number. Until 0.3 this constraint's :requiresControl pointed at WEG's procedure only, so ABB queries could reach it only through the generic-activity assumption. Now each manufacturer's procedure points here via :implementsRequirementOf (weg-pilot-instances.ttl: WEG_LubricationInterval_Bearing6308_W22TEFC132; abb-pilot-instances.ttl: ABB_LubricationLife_IEC132_4to8pole_40C), and adding a third manufacturer needs no change to this constraint." .
+
+## --- NR-20: Segurança e Saúde no Trabalho com Inflamáveis e Combustíveis ---
+
+inst:NR20_20_13_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-20" ;
+    :sourceClause "NR-20 §20.13.1" ;
+    :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalEquipmentInClassifiedArea ;
+    :constraintObjectDescription "All fixed, mobile and portable electrical installations and equipment, communication equipment, tools and similar items, plus atmospheric-discharge control equipment, used in classified (flammable-atmosphere) areas must comply with NR-10." ;
+    rdfs:comment "Cross-NR dependency, modeled explicitly: this constraint's own object is compliance with another RegulatoryConstraint set (NR-10 in its entirety, for equipment in this specific context) rather than a single control -- worth flagging to a domain reviewer as a case the simple triple pattern only partially captures." .
+
+## --- Additional Activity individuals ---
+
+inst:ElectricalInstallationDesignActivity a :Activity ;
+    rdfs:label "Electrical installation project/design" .
+
+inst:WorkerTrainingActivity a :Activity ;
+    rdfs:label "Worker training / capacitação" .
+
+inst:PPEUseActivity a :Activity ;
+    rdfs:label "PPE use (by the worker, as distinct from selection by the organization)" .
+
+#################################################################
+## NR-06 (continued)
+#################################################################
+
+inst:NR06_6_6_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-06" ; :sourceClause "NR-06 §6.6.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:PPEUseActivity ;
+    :constraintObjectDescription "The worker must: use the PPE as supplied by the organization per its selection; use it only for its intended purpose; be responsible for its cleaning, storage and upkeep; report to the organization if it is lost, damaged, or altered such that it becomes unfit for use; and comply with the organization's rules on proper use." .
+
+inst:NR06_6_7_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-06" ; :sourceClause "NR-06 §6.7.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:PPESelectionActivity ;
+    :constraintObjectDescription "When supplying PPE, the organization must ensure workers receive information -- drawn from the manufacturer's or importer's own instruction manual -- covering: the equipment's description and components; the occupational hazard it protects against; its restrictions and protective limitations; correct use and adjustment; maintenance and replacement; and cleaning/storage care." ;
+    rdfs:comment "Direct textual parallel to NR-12 §12.13.1 below: both explicitly route safety information through the manufacturer's own manual rather than restating it independently." .
+
+inst:NR06_6_9_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-06" ; :sourceClause "NR-06 §6.9.2-6.9.2.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:PPESelectionActivity ;
+    :constraintObjectDescription "A PPE's Certificate of Approval (CA) is valid only for the period tied to its conformity assessment; PPE must be sold and used only with a currently valid CA." .
+
+#################################################################
+## NR-10 (continued)
+#################################################################
+
+inst:NR10_10_4_4 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.4.4-10.4.6" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalInstallationDesignActivity ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :constraintObjectDescription "The electrical design must define the grounding scheme configuration, whether the neutral and protective conductors must be interconnected, and how non-current-carrying conductive parts are earthed; must design disconnection devices with fixed equipotential-bonding and grounding provisions where technically feasible; and must provide for temporary grounding to be applied." .
+
+inst:NR10_10_6_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.6.1-10.6.1.1" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :constraintObjectDescription "Collective protection against electric shock must ensure hazardous live parts are inaccessible and that accessible conductive parts pose no electrical danger, whether under normal conditions or under a fault that could energize them; this is achieved through combined basic and supplementary protection, either by independent means or by a single measure providing both simultaneously." .
+
+inst:NR10_10_6_5 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.6.5" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :constraintObjectDescription "Collective protection against electric arc must be implemented via one or more of: safe operating distance per an incident-energy study; arc-resistant switchgear; load-break disconnection devices; short-circuit-rated grounding switches; interlock systems; non-interchangeable-key locks; current-limiting devices; very short interruption times; or other means/technologies that minimize or eliminate arc exposure per the design." .
+
+inst:NR10_10_6_6 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.6.6-10.6.6.1.2" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalEquipmentInClassifiedArea ;
+    :constraintObjectDescription "Electrical equipment, components, accessories, devices and systems -- manufactured, imported, or repaired -- intended for classified areas must be selected and maintained per the area's classification study and certified to applicable national or international technical standards; work in these areas requires a work permit preceded by risk analysis and a work procedure, carried out by an authorized worker." ;
+    rdfs:comment "Reinforces the existing NR-20 §20.13.1 cross-reference to NR-10 for equipment in classified areas (see nr-pilot-constraints.ttl) with the NR-10 side's own certification and permit requirements." .
+
+inst:NR10_10_7_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.7.1-10.7.1.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "Routine electrical work and work near electrical installations must follow a written work procedure derived from a risk analysis, approved by a legally qualified professional, covering at minimum: objective, scope, technical references, administrative guidance, task detail, prevention/control measures, responsibilities, disqualifying conditions, and final instructions." .
+
+inst:NR10_10_7_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.7.3" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "The required risk analysis for electrical work must consider at minimum: the work location and surroundings; area isolation and signage; adverse weather; selection/inspection/use limits of collective and individual protection; additional or external risk factors; simultaneous work with its own risk profile; disqualifying conditions; emergency and rescue/first-aid planning; communication needs; and the form of supervision." .
+
+inst:NR10_10_7_11 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.7.11" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :constraintObjectDescription "The organization must inspect its electrical installations, producing and maintaining a report identifying preventive measures needed, with an accompanying action plan and remediation schedule." .
+
+inst:NR10_10_8_4 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.8.2-10.8.4" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:WorkerTrainingActivity ;
+    :constraintObjectDescription "A 'PLH' (legally qualified professional) must be a worker previously qualified through the official education system with a recognized specific electrical course; training for a 'trained worker' must follow a learning plan under a PLH's responsibility, combining theoretical content with supervised practice, and specific modules are required depending on the worker's role." .
+
+inst:NR10_10_9_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.9.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:WorkerTrainingActivity ;
+    :constraintObjectDescription "Initial safety training and its minimum course-hour load must follow the NR's own reference table (Quadro I); content must meet the minimum curriculum specified in the NR's Annex III." .
+
+#################################################################
+## NR-12 (continued)
+#################################################################
+
+inst:NR12_12_1_1_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.1.1.1" ; :hasPredicate :Scopes ;
+    :appliesToActivity :InstallationActivity ;
+    :constraintObjectDescription "NR-12 defines its 'use phase' (fase de utilização) to explicitly include transport, assembly, INSTALLATION, adjustment, operation, cleaning, maintenance, inspection, deactivation, and disassembly of machinery and equipment." ;
+    rdfs:comment "NR-12 §12.1.1.1 asserts this directly, in the regulation's own defining text -- :InstallationActivity is not an assumed match for NR-12's scope, it is named in it." .
+
+inst:NR12_12_3_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.3.2" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:RotatingMachineryWithPowerTransmission ;
+    :constraintObjectDescription "Frames, housings, shielding, or conductive parts of machinery and equipment that are not part of the electrical circuit, but could become energized, must be grounded per applicable official technical standards." ;
+    rdfs:comment "Directly applicable to a motor's frame/housing (:MotorFrame in the Layer 3 taxonomy) once real equipment instances carry this component." .
+
+inst:NR12_12_13_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.13.1" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:RotatingMachineryWithPowerTransmission ;
+    :constraintObjectDescription "Machines and equipment must have an instruction manual, supplied by the manufacturer or importer, containing safety information for every phase of use." ;
+    rdfs:comment "THE regulatory anchor for this entire project's premise: extracting installation/maintenance safety facts from manufacturer manuals (WEG, ABB) is not just a convenient data source, it is what NR-12 itself legally requires those manuals to contain." .
+
+inst:NR12_12_13_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.13.2(a)" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:RotatingMachineryWithPowerTransmission ;
+    :constraintObjectDescription "Equipment manuals must be written in Portuguese (Brazil), with clear, unambiguous, easy-to-understand language, safety notices highlighted, and kept available to all users at the workplace." ;
+    rdfs:comment "GENUINE COMPLIANCE GAP: the WEG and ABB manuals used in weg-pilot-instances.ttl / abb-pilot-instances.ttl are the English-language editions, not the Portuguese editions this clause would require for actual Brazilian workplace use. A production system operating in Brazil would need the Portuguese source documents." .
+
+inst:NR12_12_16_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.16.1-12.16.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:WorkerTrainingActivity ;
+    :constraintObjectDescription "Operation, maintenance, inspection, and other interventions on machinery and equipment must be carried out by qualified, licensed, or trained workers who are authorized for that purpose; training must be employer-provided, role-appropriate, and cover the hazards the worker is exposed to and the protective measures required." .
+
+#################################################################
+## NR-20 (continued)
+#################################################################
+
+inst:NR20_20_8_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-20" ; :sourceClause "NR-20 §20.8.1-20.8.2" ; :hasPredicate :Requires ;
+    :appliesToActivity :InstallationActivity ;
+    :constraintObjectDescription "Construction and assembly of installations for flammable/combustible liquids must follow the design specification and applicable national or international technical standards; inspections and tests performed during construction, assembly, and commissioning must be documented per the applicable standards AND per the equipment manufacturers' own manuals." ;
+    rdfs:comment "A second, independent regulatory anchor (alongside NR-12 §12.13.1) explicitly routing commissioning/installation verification through manufacturer manuals, this time for installation specifically rather than general safety information." .
+
+inst:NR20_20_10_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-20" ; :sourceClause "NR-20 §20.10.1-20.10.3" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalEquipmentInClassifiedArea ;
+    :constraintObjectDescription "Class I/II/III installations for flammable/combustible liquids must have a documented inspection-and-maintenance plan covering intervention types, procedures, an annual schedule, named responsible parties, safety-critical equipment identification, and protective equipment; the plan must be periodically reviewed considering applicable standards AND the manuals supplied by the equipment manufacturers." .
+
+#################################################################
+## Modeling assumptions
+## retrieval.py should read these nodes instead of hard-coding
+## BROADLY_APPLICABLE_ACTIVITIES:
+##   select ?activity where { ?a :assumesActivity ?activity ;
+##     :hasEpistemicStatus :FlaggedAssumption }
+#################################################################
+
+inst:Assumption_MotorWork_ElectricalMaintenanceService a :ModelingAssumption ;
+    rdfs:label "Motor installation/maintenance counts as electrical maintenance or service work" ;
+    :assumesActivity inst:ElectricalMaintenanceService ;
+    :hasEpistemicStatus :FlaggedAssumption .
+
+inst:Assumption_MotorWork_MechanicalMaintenance a :ModelingAssumption ;
+    rdfs:label "Motor installation/maintenance counts as mechanical maintenance, inspection, adjustment, repair or cleaning" ;
+    :assumesActivity inst:MechanicalMaintenanceActivity ;
+    :hasEpistemicStatus :FlaggedAssumption .
+
+inst:Assumption_MotorWork_PPESelection a :ModelingAssumption ;
+    rdfs:label "Motor installation/maintenance involves organizational PPE selection" ;
+    :assumesActivity inst:PPESelectionActivity ;
+    :hasEpistemicStatus :FlaggedAssumption .
+
+inst:Assumption_MotorWork_PPEUse a :ModelingAssumption ;
+    rdfs:label "Motor installation/maintenance involves worker PPE use" ;
+    :assumesActivity inst:PPEUseActivity ;
+    :hasEpistemicStatus :FlaggedAssumption .
+
+inst:Assumption_MotorWork_WorkerTraining a :ModelingAssumption ;
+    rdfs:label "Worker training requirements apply to whoever installs/maintains the motor" ;
+    :assumesActivity inst:WorkerTrainingActivity ;
+    :hasEpistemicStatus :FlaggedAssumption .
+
+inst:Assumption_MotorWork_ElectricalInstallationDesign a :ModelingAssumption ;
+    rdfs:label "Motor installation involves electrical installation design decisions" ;
+    :assumesActivity inst:ElectricalInstallationDesignActivity ;
+    :hasEpistemicStatus :FlaggedAssumption .
+
+inst:Assumption_InstallationInNR12Scope a :ModelingAssumption ;
+    rdfs:label "Installation falls within NR-12's regulated activities" ;
+    :assumesActivity :InstallationActivity ;
+    :hasEpistemicStatus :SupersededAssumption ;
+    :supersededBy inst:NR12_12_1_1_1 ;
+    rdfs:comment "Was a retrieval-time assumption until NR-12 §12.1.1.1 was extracted; that clause names installation in NR-12's use phase, so constraints scoped to :InstallationActivity are now retrieved as grounded." .
+
+#################################################################
+## Mapping decisions behind the placeholder tier
+#################################################################
+
+inst:Mapping_ElectricalInstallation_ToMotorClasses a :MappingDecision ;
+    rdfs:label "Placeholder 'electrical installation' maps to :Motor and :TerminalBox" ;
+    :concernsNode inst:ElectricalInstallation, :Motor, :TerminalBox ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A motor and its terminal box are part of the electrical installation NR-10 regulates." .
+
+inst:Mapping_RotatingMachinery_ToMotorClasses a :MappingDecision ;
+    rdfs:label "Placeholder 'rotating machinery with power transmission' maps to :Motor, :MotorCoupling and :MotorShaft" ;
+    :concernsNode inst:RotatingMachineryWithPowerTransmission, :Motor, :MotorCoupling, :MotorShaft ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A motor coupled to a driven load has the shaft and coupling NR-12's power-transmission clauses address." .
+
+#################################################################
+## Known coverage gaps in the regulatory extraction
+#################################################################
+
+inst:Coverage_NR12 a :CoverageGapRecord ;
+    rdfs:label "NR-12: fewer than a third of top-level sections extracted" ;
+    :concernsSource "NR-12" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "NR-12 runs to roughly 165 pages; fewer than a third of its top-level sections have been extracted. A requirement missing from the graph may exist in the unextracted sections." .
+
+inst:Coverage_NR06_AnnexI a :CoverageGapRecord ;
+    rdfs:label "NR-06 Annex I catalog not extracted" ;
+    :concernsSource "NR-06 Annex I" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "NR-06's Annex I equipment catalog has not been broken into individual constraints." .
+
+inst:Coverage_NR10 a :CoverageGapRecord ;
+    rdfs:label "NR-10: pilot extraction only" ;
+    :concernsSource "NR-10" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "24 NR-10 clauses are extracted (2026 text, in force from 1 June 2027), including the order of priority (§10.5) and collective protection (§10.6.1-10.6.6); work on energized installations (§10.14), most of the design chapter (§10.4) and the annexes are not." .
+
+inst:Coverage_NR20 a :CoverageGapRecord ;
+    rdfs:label "NR-20: pilot extraction only" ;
+    :concernsSource "NR-20" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "5 NR-20 clauses are extracted (construction, maintenance plan, ignition-source control); classification of installations, risk analysis, emergency response and the annexes are not." .
+
+
+#################################################################
+
+## 13 NR texts reviewed (2026-10-04): adds the NR prevention hierarchies
+
+## (NR-01, NR-10, NR-12, NR-15, NR-35), the NR-10 elimination clause and
+
+## collective-protection clauses, the NR-12 safety-system, emergency-stop,
+
+## maintenance-record and procedure clauses, and the clauses of NR-01,
+
+## NR-05, NR-07, NR-09, NR-11, NR-15, NR-17, NR-26 and NR-35 that bear on
+
+## motor installation and maintenance. Clause text paraphrased from the
+
+## source PDFs; versions and gaps recorded below.
+
+#################################################################
+
+
+
+## --- Activities ---
+
+inst:AnyEmployedWork a :Activity ;
+    rdfs:label "Any work by employed workers (scope of all NRs, NR-01 §1.2.1)" .
+
+inst:MaterialHandlingActivity a :Activity ;
+    rdfs:label "Lifting, moving and transporting materials and loads (e.g. a motor during installation)" .
+
+inst:ElectricalSafetyManagement a :Activity ;
+    rdfs:label "Design and management of electrical safety measures for an installation" ;
+    rdfs:comment "Not assumed for motor work: constraints on this activity are reached by regulatory questions (regulatory scope), not by motor questions." .
+
+inst:MachinerySafetyManagement a :Activity ;
+    rdfs:label "Design and management of machinery safety measures" ;
+    rdfs:comment "Not assumed for motor work: reached by regulatory questions only." .
+
+inst:OHSManagementActivity a :Activity ;
+    rdfs:label "Occupational health and safety management of an organization (CIPA, PCMSO, PGR, exposure control, signage)" ;
+    rdfs:comment "Not assumed for motor work: reached by regulatory questions only." .
+
+inst:WorkAtHeightActivity a :Activity ;
+    rdfs:label "Work more than 2.0 m above a lower level with a risk of falling (NR-35 §35.2.1)" ;
+    rdfs:comment "Situational -- e.g. a motor driving a cooling-tower fan. Not assumed for motor work; reached by regulatory questions only." .
+
+
+
+inst:Assumption_MotorWork_MaterialHandling a :ModelingAssumption ;
+
+    rdfs:label "Installing a motor involves lifting and moving it (material handling)" ;
+
+    :assumesActivity inst:MaterialHandlingActivity ;
+
+    :hasEpistemicStatus :FlaggedAssumption .
+
+
+
+inst:Assumption_MotorWorkUnderNRs a :ModelingAssumption ;
+
+    rdfs:label "Motor installation and maintenance by employed workers falls under the NRs" ;
+
+    :assumesActivity inst:AnyEmployedWork ;
+
+    :hasEpistemicStatus :SupersededAssumption ;
+
+    :supersededBy inst:NR01_1_2_1 ;
+
+    rdfs:comment "Stated by NR-01 §1.2.1 (the NRs bind employers and employees), so NR-01 clauses on this activity are retrieved as cited facts." .
+
+
+
+## --- Constraints ---
+
+inst:NR01_1_2_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-01" ; :sourceClause "NR-01 §1.2.1" ; :hasPredicate :Scopes ;
+    :appliesToActivity inst:AnyEmployedWork ;
+    :constraintObjectDescription "The NRs bind employers and employees, urban and rural: they apply to all employed work, including the installation and maintenance of motors." .
+
+inst:NR01_1_4_1_g a :RegulatoryConstraint ;
+    :sourceNR "NR-01" ; :sourceClause "NR-01 §1.4.1(g)" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:AnyEmployedWork ;
+    :establishesHierarchy inst:NR01_PreventionOrder ;
+    :constraintObjectDescription "The employer must implement prevention measures, after consulting the workers, in this order of priority: (I) eliminate the risk factors; (II) minimize and control them with collective protection measures; (III) minimize and control them with administrative or work-organization measures; (IV) adopt individual protection measures." .
+
+inst:NR01_1_4_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-01" ; :sourceClause "NR-01 §1.4.3-1.4.3.1" ; :hasPredicate :Prohibits ;
+    :appliesToActivity inst:AnyEmployedWork ;
+    :constraintObjectDescription "A worker may stop work on finding a situation that, in their view, poses a grave and imminent risk to life or health, informing their superior immediately; once the employer confirms the situation, it may not require the worker to return until corrective measures are taken." .
+
+inst:NR05_5_3_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-05" ; :sourceClause "NR-05 §5.3.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:OHSManagementActivity ;
+    :constraintObjectDescription "The CIPA (internal accident-prevention commission) must, among other duties, follow hazard identification, risk assessment and the prevention measures adopted; record workers' perception of risks; inspect work conditions; follow the analysis of accidents; and propose analysis -- and, where warranted, interruption -- of work it considers to pose grave and imminent risk." .
+
+inst:NR07_7_5_6 a :RegulatoryConstraint ;
+    :sourceNR "NR-07" ; :sourceClause "NR-07 §7.5.6-7.5.7" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:OHSManagementActivity ;
+    :constraintObjectDescription "The occupational health programme (PCMSO) must include mandatory medical examinations -- on admission, periodic, on return to work, on change of occupational risk, and on dismissal -- each comprising a clinical examination and the complementary tests the NRs specify." .
+
+inst:NR09_9_5_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-09" ; :sourceClause "NR-09 §9.5.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:OHSManagementActivity ;
+    :constraintObjectDescription "The measures needed to eliminate or control occupational exposure to physical, chemical and biological agents must be adopted according to the criteria of the NR-09 annexes, consistently with the risk management programme (PGR)." .
+
+inst:NR10_10_5_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.5.1" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :constraintObjectDescription "As the priority measure, the hazard arising from electrical energy must be eliminated by de-energizing the electrical installation, following chapter 10.13 (the de-energization sequence)." .
+
+inst:NR10_10_5_4 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.5.3-10.5.4" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalSafetyManagement ;
+    :establishesHierarchy inst:NR10_PreventionOrder ;
+    :constraintObjectDescription "Prevention measures follow NR-01's order of priority. Where de-energization (§10.5.1) is impossible, collective protection (chapter 10.6) must be adopted; where that is insufficient, being studied or implemented, or as a complementary or emergency measure, administrative and work-organization measures (chapter 10.7) and then individual protection (chapter 10.11) apply, in that order." .
+
+inst:NR10_10_6_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.6.2-10.6.2.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalSafetyManagement ;
+    :constraintObjectDescription "Basic protection against direct contact with hazardous live parts must be provided by insulation of live parts, barriers or enclosures, or voltage limitation; obstacles and placing out of reach are only partial protection." .
+
+inst:NR10_10_6_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.6.3" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalSafetyManagement ;
+    :constraintObjectDescription "Fault protection against indirect contact with conductive parts that become live by accident must be provided by automatic disconnection of supply, grounding infrastructure, equipotential bonding, supplementary insulation, or electrical separation." .
+
+inst:NR10_10_7_5 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.7.5" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "Workers authorized to intervene in electrical installations must undergo a health examination compatible with their activities, under NR-07, recorded in their medical file." .
+
+inst:NR10_10_7_7 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.7.7" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalSafetyManagement ;
+    :constraintObjectDescription "Electrical installations and services must carry safety signage following NR-26, covering among others: circuit identification; locks and blocks on switching devices and controls; access restrictions; area delimitation; signage preventing energization; and identification of equipment or circuits that are locked out." .
+
+inst:NR10_10_12_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.12.1-10.12.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:ElectricalSafetyManagement ;
+    :constraintObjectDescription "Whatever their energization state, electrical installations must be built, assembled, commissioned, operated, maintained, refurbished, extended, repaired and inspected so as to ensure workers' safety and health under NR-10." .
+
+inst:NR10_10_13_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.13.2" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :constraintObjectDescription "The de-energized state must be kept until re-energization is authorized, and re-energization must follow this sequence: (a) remove the obstacles and signs delimiting the safe work area; (b) remove tools and equipment; (c) clear workers not involved; (d) remove temporary grounding and equipotential bonding; (e) remove protections on nearby live parts; (f) remove the do-not-energize signage; (g) unlock, if locked, and reclose the switching devices." .
+
+inst:NR10_10_13_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.13.3" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalInstallation ;
+    :constraintObjectDescription "The organization must guarantee the de-energized state throughout the work, with measures that prevent other teams or organizations from energizing their installations." .
+
+inst:NR10_10_16_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-10" ; :sourceClause "NR-10 §10.16.1" ; :hasPredicate :Prohibits ;
+    :appliesToActivity inst:ElectricalMaintenanceService ;
+    :constraintObjectDescription "Conditions of grave and imminent risk that allow immediate embargo or interdiction include: missing collective protection in electrical installations in classified areas; not adopting appropriate de-energization (§10.13.1) or re-energization (§10.13.2) procedures; electrical work by workers who are not authorized under chapter 10.10; and not testing the insulation of tools, devices and protective equipment." .
+
+inst:NR11_11_1_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-11" ; :sourceClause "NR-11 §11.1.3-11.1.3.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MaterialHandlingActivity ;
+    :constraintObjectDescription "Material-handling equipment (cranes, overhead cranes, hoists, forklifts, winches, conveyors and similar) must be designed and built with the necessary strength and safety and kept in perfect working condition; wire ropes, chains, pulleys and hooks must be inspected permanently and defective parts replaced; and the maximum permitted working load must be shown in a visible place on every item." .
+
+inst:NR11_11_1_5 a :RegulatoryConstraint ;
+    :sourceNR "NR-11" ; :sourceClause "NR-11 §11.1.5" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MaterialHandlingActivity ;
+    :constraintObjectDescription "Operators of transport equipment with its own motive power must receive specific training from the company qualifying them for that function." .
+
+inst:NR12_12_1_8 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.1.8" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :establishesHierarchy inst:NR12_ProtectionOrder ;
+    :constraintObjectDescription "Protection measures for machinery must be adopted in this order of priority: (a) collective protection measures; (b) administrative or work-organization measures; (c) individual protection measures." .
+
+inst:NR12_12_1_10 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.1.10" ; :hasPredicate :Prohibits ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "Workers must follow the safe procedures for operation, cleaning, maintenance, inspection, transport and dismantling; must not alter mechanical guards or safety devices in any way that puts anyone at risk; and must report to their supervisor any guard or safety device that has been removed, damaged or has lost its function." .
+
+inst:NR12_12_3_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.3.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "The electrical control and power circuits of machines must be designed and maintained to prevent, by safe means, electric shock, fire, explosion and other accidents, following official technical standards or, failing those, applicable international standards." .
+
+inst:NR12_12_4_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.4.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "Start, actuation and stop devices must be designed, selected and installed so that they are not in danger zones; can be operated or switched off in an emergency by someone other than the operator; prevent involuntary or accidental actuation; add no further risk; and are hard to bypass." .
+
+inst:NR12_12_5_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.5.1-12.5.1.1" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:RotatingMachineryWithPowerTransmission ;
+    :constraintObjectDescription "Danger zones of machines must have safety systems -- fixed guards, movable guards and interlocked safety devices -- that protect workers' health and physical integrity; guards that restrict access must respect the minimum distances of official or applicable international technical standards." .
+
+inst:NR12_12_5_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.5.2-12.5.2.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "Safety systems must have the safety category the risk assessment requires; be under the technical responsibility of a legally qualified professional; be compatible with the control system; be hard to bypass; be monitored where the risk assessment indicates; and stop dangerous movements on faults or abnormal conditions. They must be installed by a legally qualified, or qualified or trained and authorized, professional." .
+
+inst:NR12_12_6_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.6.1-12.6.2" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:RotatingMachineryWithPowerTransmission ;
+    :constraintObjectDescription "Machines must have one or more emergency stop devices (except self-propelled machines and those where an emergency stop does not reduce the risk); emergency stops must not be used to start the machine, and must be placed where operators and others can easily reach and see them, kept permanently unobstructed." .
+
+inst:NR12_12_6_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.6.3" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "Emergency stop devices must withstand the expected operating conditions; be used as an auxiliary measure, never as an alternative to adequate guarding or automatic safety systems; be easy to actuate; override all other controls; stop the hazardous operation as fast as technically possible without creating further risk; and be available in every operating mode." .
+
+inst:NR12_12_11_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.11.2-12.11.2.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "Maintenance must be recorded (in a book, form or internal system) with the interventions, dates, service performed, parts repaired or replaced, the equipment's safety condition, a conclusive statement on the machine's safety, and the person responsible; the record must be available to the workers involved, the CIPA, the SESMT and labour inspection; preventive maintenance of safety-relevant items needs a schedule." .
+
+inst:NR12_12_11_5 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.11.5" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "Whenever maintenance finds a defect in a part or component that compromises safety, it must be repaired or replaced immediately with an original or equivalent part that keeps the same characteristics and safe conditions of use." .
+
+inst:NR12_12_12_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.12.1-12.12.1.3" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MachinerySafetyManagement ;
+    :constraintObjectDescription "Machines and the installations where they stand must carry safety signage -- colours, symbols, inscriptions, light or sound signals -- warning of the risks and giving operating and maintenance instructions, in every phase of the machine's use and service life." .
+
+inst:NR12_12_14_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-12" ; :sourceClause "NR-12 §12.14.1-12.14.1.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MechanicalMaintenanceActivity ;
+    :constraintObjectDescription "Specific, standardized work and safety procedures must be prepared for machines from the risk assessment. These procedures cannot be the only protection measures adopted: they complement, and do not replace, the collective protection measures needed." .
+
+inst:NR15_15_4_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-15" ; :sourceClause "NR-15 §15.4.1" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:OHSManagementActivity ;
+    :establishesHierarchy inst:NR15_InsalubrityOrder ;
+    :constraintObjectDescription "Unhealthy conditions (insalubridade) are eliminated or neutralized (a) by general measures that keep the work environment within the tolerance limits, or (b) by personal protective equipment." .
+
+inst:NR15_ANNEX1 a :RegulatoryConstraint ;
+    :sourceNR "NR-15" ; :sourceClause "NR-15 Annex 1" ; :hasPredicate :Limits ;
+    :appliesToActivity inst:OHSManagementActivity ;
+    :constraintObjectDescription "Tolerance limits for continuous or intermittent noise: 85 dB(A) for 8 hours of daily exposure, 90 dB(A) for 4 hours, 95 dB(A) for 2 hours and 100 dB(A) for 1 hour, with the intermediate values of the Annex 1 table." .
+
+inst:NR17_17_5_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-17" ; :sourceClause "NR-17 §17.5.1" ; :hasPredicate :Prohibits ;
+    :appliesToActivity inst:MaterialHandlingActivity ;
+    :constraintObjectDescription "No worker may be required or allowed to carry by hand a load whose weight is liable to compromise their health or safety." .
+
+inst:NR17_17_5_4 a :RegulatoryConstraint ;
+    :sourceNR "NR-17" ; :sourceClause "NR-17 §17.5.4" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:MaterialHandlingActivity ;
+    :constraintObjectDescription "For regular manual handling of loads, one or more prevention measures must be adopted: technical aids that facilitate the task; adapting the weight and size of the load; limiting duration, frequency and number of movements; reducing distances; and alternating with other tasks or breaks at intervals of no more than two hours." .
+
+inst:NR20_20_13_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-20" ; :sourceClause "NR-20 §20.13.2" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalEquipmentInClassifiedArea ;
+    :constraintObjectDescription "Specific measures must control the generation, accumulation and discharge of static electricity in areas where flammable atmospheres may exist, following national technical standards or, failing those, international ones." .
+
+inst:NR20_20_13_3 a :RegulatoryConstraint ;
+    :sourceNR "NR-20" ; :sourceClause "NR-20 §20.13.3" ; :hasPredicate :Requires ;
+    :appliesToEquipment inst:ElectricalEquipmentInClassifiedArea ;
+    :constraintObjectDescription "Work with equipment that can produce flames, heat or sparks in areas where flammable atmospheres may exist must be preceded by a work permit." .
+
+inst:NR26_26_3_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-26" ; :sourceClause "NR-26 §26.3.1-26.3.3" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:OHSManagementActivity ;
+    :constraintObjectDescription "Colours must be used for safety communication in workplaces to indicate and warn of hazards and risks, following official technical standards for identifying safety equipment, delimiting areas and identifying pipework; using colours does not dispense with other forms of accident prevention." .
+
+inst:NR26_26_5_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-26" ; :sourceClause "NR-26 §26.5.1-26.5.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:OHSManagementActivity ;
+    :constraintObjectDescription "Workers must have access to the safety data sheets of the chemical products they use at work, and be trained to understand the preventive labelling and data sheets and the hazards, safe-use measures and emergency procedures for each product." .
+
+inst:NR35_35_2_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-35" ; :sourceClause "NR-35 §35.2.1" ; :hasPredicate :Scopes ;
+    :appliesToActivity inst:WorkAtHeightActivity ;
+    :constraintObjectDescription "NR-35 applies to every activity at a height of more than 2.0 m above the lower level where there is a risk of falling." .
+
+inst:NR35_35_4_1 a :RegulatoryConstraint ;
+    :sourceNR "NR-35" ; :sourceClause "NR-35 §35.4.1-35.4.1.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:WorkAtHeightActivity ;
+    :constraintObjectDescription "All work at height must be done by a worker formally authorized by the organization -- one who has been trained and whose health has been assessed as fit -- considering the activities, the training received and clinical fitness." .
+
+inst:NR35_35_5_2 a :RegulatoryConstraint ;
+    :sourceNR "NR-35" ; :sourceClause "NR-35 §35.5.2" ; :hasPredicate :Requires ;
+    :appliesToActivity inst:WorkAtHeightActivity ;
+    :establishesHierarchy inst:NR35_HeightOrder ;
+    :constraintObjectDescription "Work at height must be planned with this hierarchy: (a) measures that avoid work at height whenever another way of doing it exists; (b) measures that eliminate the fall risk where the work cannot be done otherwise; (c) measures that minimize the consequences of a fall where the risk cannot be eliminated." .
+
+
+
+## --- NR prevention hierarchies (levels aligned with ISO 45001 in iso45001-classification.ttl) ---
+
+inst:NR01_PreventionOrder a :PreventionHierarchy ;
+    rdfs:label "NR-01 order of priority for prevention measures" ;
+    :sourceStandardClause "NR-01 §1.4.1(g)" .
+
+inst:NR01_L1_Elimination a :PreventionLevel ;
+    rdfs:label "Elimination of risk factors" ;
+    :inHierarchy inst:NR01_PreventionOrder ; :hierarchyRank 1 ;
+    :sourceStandardClause "NR-01 §1.4.1(g)(I)" .
+
+inst:NR01_L2_Collective a :PreventionLevel ;
+    rdfs:label "Collective protection measures" ;
+    :inHierarchy inst:NR01_PreventionOrder ; :hierarchyRank 2 ;
+    :sourceStandardClause "NR-01 §1.4.1(g)(II)" .
+
+inst:NR01_L3_Administrative a :PreventionLevel ;
+    rdfs:label "Administrative or work-organization measures" ;
+    :inHierarchy inst:NR01_PreventionOrder ; :hierarchyRank 3 ;
+    :sourceStandardClause "NR-01 §1.4.1(g)(III)" .
+
+inst:NR01_L4_Individual a :PreventionLevel ;
+    rdfs:label "Individual protection measures" ;
+    :inHierarchy inst:NR01_PreventionOrder ; :hierarchyRank 4 ;
+    :sourceStandardClause "NR-01 §1.4.1(g)(IV)" .
+
+inst:NR10_PreventionOrder a :PreventionHierarchy ;
+    rdfs:label "NR-10 order of priority for electrical prevention measures" ;
+    :sourceStandardClause "NR-10 §10.5" .
+
+inst:NR10_L1_Deenergization a :PreventionLevel ;
+    rdfs:label "Elimination of the electrical hazard by de-energization" ;
+    :inHierarchy inst:NR10_PreventionOrder ; :hierarchyRank 1 ;
+    :sourceStandardClause "NR-10 §10.5.1" .
+
+inst:NR10_L2_Collective a :PreventionLevel ;
+    rdfs:label "Collective protection measures (chapter 10.6)" ;
+    :inHierarchy inst:NR10_PreventionOrder ; :hierarchyRank 2 ;
+    :sourceStandardClause "NR-10 §10.5.4" .
+
+inst:NR10_L3_Administrative a :PreventionLevel ;
+    rdfs:label "Administrative and work-organization measures (chapter 10.7)" ;
+    :inHierarchy inst:NR10_PreventionOrder ; :hierarchyRank 3 ;
+    :sourceStandardClause "NR-10 §10.5.4(a)" .
+
+inst:NR10_L4_Individual a :PreventionLevel ;
+    rdfs:label "Individual protection measures (chapter 10.11)" ;
+    :inHierarchy inst:NR10_PreventionOrder ; :hierarchyRank 4 ;
+    :sourceStandardClause "NR-10 §10.5.4(b)" .
+
+inst:NR12_ProtectionOrder a :PreventionHierarchy ;
+    rdfs:label "NR-12 order of priority for protection measures" ;
+    :sourceStandardClause "NR-12 §12.1.8" .
+
+inst:NR12_L1_Collective a :PreventionLevel ;
+    rdfs:label "Collective protection measures" ;
+    :inHierarchy inst:NR12_ProtectionOrder ; :hierarchyRank 1 ;
+    :sourceStandardClause "NR-12 §12.1.8(a)" .
+
+inst:NR12_L2_Administrative a :PreventionLevel ;
+    rdfs:label "Administrative or work-organization measures" ;
+    :inHierarchy inst:NR12_ProtectionOrder ; :hierarchyRank 2 ;
+    :sourceStandardClause "NR-12 §12.1.8(b)" .
+
+inst:NR12_L3_Individual a :PreventionLevel ;
+    rdfs:label "Individual protection measures" ;
+    :inHierarchy inst:NR12_ProtectionOrder ; :hierarchyRank 3 ;
+    :sourceStandardClause "NR-12 §12.1.8(c)" .
+
+inst:NR15_InsalubrityOrder a :PreventionHierarchy ;
+    rdfs:label "NR-15 means of eliminating or neutralizing unhealthy conditions" ;
+    :sourceStandardClause "NR-15 §15.4.1" .
+
+inst:NR15_L1_GeneralMeasures a :PreventionLevel ;
+    rdfs:label "General measures keeping the environment within tolerance limits" ;
+    :inHierarchy inst:NR15_InsalubrityOrder ; :hierarchyRank 1 ;
+    :sourceStandardClause "NR-15 §15.4.1(a)" .
+
+inst:NR15_L2_PPE a :PreventionLevel ;
+    rdfs:label "Personal protective equipment" ;
+    :inHierarchy inst:NR15_InsalubrityOrder ; :hierarchyRank 2 ;
+    :sourceStandardClause "NR-15 §15.4.1(b)" .
+
+inst:NR35_HeightOrder a :PreventionHierarchy ;
+    rdfs:label "NR-35 hierarchy for planning work at height" ;
+    :sourceStandardClause "NR-35 §35.5.2" .
+
+inst:NR35_L1_AvoidWorkAtHeight a :PreventionLevel ;
+    rdfs:label "Avoid work at height" ;
+    :inHierarchy inst:NR35_HeightOrder ; :hierarchyRank 1 ;
+    :sourceStandardClause "NR-35 §35.5.2(a)" .
+
+inst:NR35_L2_EliminateFallRisk a :PreventionLevel ;
+    rdfs:label "Eliminate the fall risk" ;
+    :inHierarchy inst:NR35_HeightOrder ; :hierarchyRank 2 ;
+    :sourceStandardClause "NR-35 §35.5.2(b)" .
+
+inst:NR35_L3_MinimizeConsequences a :PreventionLevel ;
+    rdfs:label "Minimize the consequences of a fall" ;
+    :inHierarchy inst:NR35_HeightOrder ; :hierarchyRank 3 ;
+    :sourceStandardClause "NR-35 §35.5.2(c)" .
+
+
+## --- Coverage of the NRs added in extraction pass 3 ---
+
+inst:Coverage_NR01 a :CoverageGapRecord ;
+    rdfs:label "NR-01: chapters 1.2 and 1.4 extracted; chapter 1.5 version not current" ;
+    :concernsSource "NR-01" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Extracted: §1.2.1 (scope), §1.4.1(g) (order of priority of prevention measures), §1.4.3 (right to stop work under grave and imminent risk). The uploaded text is the 2022 consolidation (last amendment Portaria MTP 4.219/2022); chapter 1.5 (occupational risk management) was rewritten by Portaria MTE 1.419/2024, in force since 26 May 2026, so no chapter 1.5 clause is extracted and NR-06's reference to its §1.5.5.1.2 must be re-checked against the current text." .
+
+inst:Coverage_NR05 a :CoverageGapRecord ;
+    rdfs:label "NR-05: §5.3.1 only" ;
+    :concernsSource "NR-05" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only the CIPA's duties (§5.3.1) are extracted; constitution, elections, operation and training of the CIPA are not." .
+
+inst:Coverage_NR07 a :CoverageGapRecord ;
+    rdfs:label "NR-07: §7.5.6-7.5.7 only" ;
+    :concernsSource "NR-07" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only the mandatory medical examinations are extracted; the PCMSO's planning, documentation and the annexes (e.g. Annex II, audiometric control of noise exposure) are not." .
+
+inst:Coverage_NR09 a :CoverageGapRecord ;
+    rdfs:label "NR-09: §9.5.2 only" ;
+    :concernsSource "NR-09" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only the general duty to eliminate or control exposures is extracted; the annexes (I vibration, II noise of the 2026 text, III heat) and their action levels are not." .
+
+inst:Coverage_NR11 a :CoverageGapRecord ;
+    rdfs:label "NR-11: §11.1.3-11.1.5 only" ;
+    :concernsSource "NR-11" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only the general requirements for handling equipment and operator training are extracted; Annex I (stone slabs) is out of scope. The uploaded text dates from 2016." .
+
+inst:Coverage_NR15 a :CoverageGapRecord ;
+    rdfs:label "NR-15: §15.4.1 and Annex 1 only" ;
+    :concernsSource "NR-15" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only the means of eliminating unhealthy conditions and the continuous/intermittent noise limits are extracted; the other annexes (impact noise, heat, radiation, chemical agents, etc.) are not." .
+
+inst:Coverage_NR17 a :CoverageGapRecord ;
+    rdfs:label "NR-17: §17.5.1 and §17.5.4 only" ;
+    :concernsSource "NR-17" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only manual load handling is extracted; work organization, furniture, machines and tools (§17.7) and comfort conditions are not." .
+
+inst:Coverage_NR26 a :CoverageGapRecord ;
+    rdfs:label "NR-26: §26.3 and §26.5 extracted; no lockout signage content" ;
+    :concernsSource "NR-26" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "The 2022 text (Portaria MTP 2.770/2022) covers safety colours and chemical-product classification, labelling and data sheets. It contains no specific requirement for lockout tags or do-not-energize signs, although NR-10 §10.7.7 requires such signage 'following NR-26'; NR-26 §26.3.2 defers to official technical standards for the details." .
+
+inst:Coverage_NR35 a :CoverageGapRecord ;
+    rdfs:label "NR-35: §35.2.1, §35.4.1 and §35.5.2 only" ;
+    :concernsSource "NR-35" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Fall protection systems (§35.6: SPQ, collective before individual), rescue, permits and the annexes are not extracted. The uploaded text includes amendments of 2025-2026, some in force only from 4 January 2027." .

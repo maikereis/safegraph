@@ -1,0 +1,12 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:Motor a owl:Class ; rdfs:label "Motor" .
+:Bearing a owl:Class ; rdfs:label "Bearing" .
+:MotorCoupling a owl:Class ; rdfs:label "Motor Coupling" .
+:Manufacturer a owl:Class ; rdfs:label "Manufacturer" .
+:RiskOwner a owl:Class .
+:Requires rdfs:label "Requires" .
+:hasComponent a owl:ObjectProperty ; rdfs:domain :Motor ; rdfs:range :Bearing .
+:appliesToComponent a owl:ObjectProperty .

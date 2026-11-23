@@ -1,0 +1,191 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix inst: <http://safegraph.example.org/instances#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# SafeGraph -- WEG Electric Motors (Layer 3 instances)
+# Source: WEG "Electric Motors -- Installation, Operation and Maintenance
+# Manual" (Doc 50033244, Revision 43, 04/2026).
+#################################################################
+
+## --- Manufacturer & equipment ---
+
+inst:WEG a :Manufacturer ;
+    rdfs:label "WEG S.A." .
+
+inst:WEG_W22_IEC132_Motor a :Motor ;
+    rdfs:label "WEG W22, IEC frame 132, TEFC" ;
+    :manufacturedBy inst:WEG ;
+    :modelDesignation "W22/W22Xdb line, IEC frame 132 / NEMA 213-5, bearing 6308, TEFC (Totally Enclosed Fan Cooled)" ;
+    :sourceManual "WEG IOM Manual (Doc 50033244, Rev 43, 04/2026), Table 8.1" .
+
+## --- Components ---
+
+inst:WEG_W22_Bearing_6308 a :MotorBearing ;
+    rdfs:label "Bearing 6308" ;
+    :sourceManual "WEG IOM Manual §8.2.1, Table 8.1" .
+
+inst:WEG_W22_TerminalBox a :TerminalBox ;
+    rdfs:label "Terminal box (general purpose)" ;
+    :sourceManual "WEG IOM Manual §6.9" .
+
+inst:WEG_W22_Coupling a :MotorCoupling ;
+    rdfs:label "Motor-to-load coupling" ;
+    :sourceManual "WEG IOM Manual §6.4" .
+
+inst:WEG_W22_Shaft a :MotorShaft ;
+    rdfs:label "Motor shaft" ;
+    :sourceManual "WEG IOM Manual §6.2, §6.4, §6.5, §6.6" .
+
+inst:WEG_W22_IEC132_Motor :hasComponent inst:WEG_W22_Bearing_6308, inst:WEG_W22_TerminalBox, inst:WEG_W22_Coupling, inst:WEG_W22_Shaft .
+
+## --- Controls & Maintenance Procedures ---
+
+inst:WEG_DeenergizeAndStopBeforeService a :Control ;
+    rdfs:label "De-energize and fully stop before service" ;
+    :description "The motor must be disconnected from the power supply and completely stopped before any installation or maintenance procedure; additional measures should be taken to prevent accidental restarting." ;
+    :describesEquipment inst:WEG_W22_IEC132_Motor ;
+    :sourceManual "WEG IOM Manual §3 SAFETY INSTRUCTIONS" ;
+    rdfs:seeAlso <http://safegraph.example.org/instances#NR10_10_13_1> ;
+    rdfs:comment "Cross-source convergence: this is the manufacturer's own short version of the same obligation NR-10 §10.13.1 spells out as a 7-step sequence -- worth surfacing to a domain reviewer as a case where regulation and manual agree, but at very different levels of procedural detail. The manual does NOT specify the NR's grounding/signage/re-energization steps; it only states the end condition." .
+
+inst:WEG_ResidualVoltageHazard a :Hazard ;
+    rdfs:label "Residual/dangerous voltage inside terminal box after disconnection" ;
+    :description "Even when the motor is off, dangerous voltage may be present inside the terminal box used for space heater supply or winding energization (when the winding is used as a heating element). Motor capacitors will hold a charge even after power has been cut off. For W23 Sync+, WMagnet and WQuattro motors, voltage may be present at the terminals if the rotor moves, even when disconnected from the power supply." ;
+    :describesEquipment inst:WEG_W22_IEC132_Motor ;
+    :appliesToComponent inst:WEG_W22_TerminalBox ;
+    :sourceManual "WEG IOM Manual §6.9" ;
+    rdfs:comment "Genuine gap-finding from this pilot: NR-10's §10.13.1 de-energization sequence (confirm absence of voltage, ground, etc.) does not explicitly call out capacitor residual charge or space-heater/winding-as-heater energization as a distinct hazard. This is real content the generic regulatory layer does not cover on its own -- exactly the kind of thing a manufacturer's manual adds that regulation alone would miss." .
+
+inst:WEG_DischargeCapacitorsBeforeContact a :Control ;
+    rdfs:label "Discharge capacitors before touching terminals" ;
+    :description "Even when the motor is off, dangerous voltage may be present inside the terminal box (space heater supply or winding used as a heating element). Motor capacitors hold a charge after power is cut. Do not touch capacitors or motor terminals before capacitors are fully discharged. For W23 Sync+, WMagnet and WQuattro motors, voltage may be present at the terminals if the rotor moves, even when disconnected." ;
+    :appliesToComponent inst:WEG_W22_TerminalBox ;
+    :sourceManual "WEG IOM Manual §6.9" .
+
+inst:WEG_CouplingGeneralGuidance a :Control ;
+    rdfs:label "Coupling assembly guidance" ;
+    :description "Use proper tools for coupling assembly/disassembly to avoid damage to the motor and bearings. Use flexible couplings where possible, since they absorb residual misalignment. Do not exceed the maximum load and speed limits stated in the coupling and motor manufacturer catalogs. Remove or firmly fix the shaft key when the motor is operated without a coupling, to prevent accidents." ;
+    :appliesToComponent inst:WEG_W22_Coupling ;
+    :sourceManual "WEG IOM Manual §6.4" .
+
+inst:WEG_CouplingAlignmentProcedure a :MaintenanceProcedure ;
+    rdfs:label "Level and align motor to driven machine" ;
+    :stepText "Level the motor to correct manufacturing/material deviations, using a leveling screw on the foot or flange, or thin compensation shims. After leveling, the deviation between the motor mounting base and the motor must not exceed 0.1 mm. Align the motor with the driven machine; incorrect alignment or leveling can cause bearing damage, excessive vibration, or shaft distortion/breakage. Record the maximum leveling deviation in the installation report." ;
+    :appliesToComponent inst:WEG_W22_Coupling, inst:WEG_W22_Shaft ;
+    :describesActivity :InstallationActivity ;
+    :sourceManual "WEG IOM Manual §6.5 LEVELING, §6.6 ALIGNMENT" ;
+    rdfs:seeAlso <http://safegraph.example.org/instances#NR12_12_5_9> ;
+    rdfs:comment "Cross-source convergence, competency question 14's direct test: NR-12 §12.5.9 requires guards on power-transmission components; this manual clause is about alignment quality, not guarding, but both regulate the same physical component (the coupling) from different angles (safety-of-access vs. mechanical integrity). Retrieval for 'how do I safely install this motor's coupling' should surface both." .
+
+inst:WEG_LubricationInterval_Bearing6308_W22TEFC132 a :MaintenanceProcedure ;
+    rdfs:label "Grease lubrication interval -- Bearing 6308, W22/W22Xdb TEFC, IEC 132" ;
+    :stepText "Re-grease using Mobil Polyrex EM grease (or a compatible grease), 11 g, at the specified interval. Values assume an absolute bearing temperature of 70°C (frame sizes up to IEC 200/NEMA 324-6), the motor running at rated speed, mounted horizontally. Excess grease causes bearing overheating and bearing failure -- do not exceed the specified amount." ;
+    :regreasingIntervalHours 25000 ;
+    :appliesToComponent inst:WEG_W22_Bearing_6308 ;
+    :sourceManual "WEG IOM Manual §8.2.1, Table 8.1" ;
+    :verificationMethod :VisualInspectionOfRenderedPage ;
+    :implementsRequirementOf inst:NR12_12_11_1 ;
+    rdfs:seeAlso inst:NR12_12_11_1 ;   # materialized superproperty of :implementsRequirementOf, for the current retrieval code
+    rdfs:comment "Verified against a direct visual read of the rendered manual page, in addition to automated text extraction, since this is a safety-relevant numeric value." .
+
+## --- FMEA ---
+
+inst:WEG_FailureCause_ExcessGrease a :FailureCause ;
+    rdfs:label "Excess grease applied" ;
+    :description "More grease applied to the bearing than the specified amount/interval calls for." ;
+    :sourceManual "WEG IOM Manual §8.2.1" .
+
+inst:WEG_FailureMode_BearingOverheating a :FailureMode ;
+    rdfs:label "Bearing overheating" ;
+    :occursIn inst:WEG_W22_Bearing_6308 ;
+    :sourceManual "WEG IOM Manual §8.2.1" .
+
+inst:WEG_FailureEffect_BearingFailure a :FailureEffect ;
+    rdfs:label "Bearing failure" ;
+    :description "Bearing failure requiring replacement and causing unplanned downtime." ;
+    :sourceManual "WEG IOM Manual §8.2.1" .
+
+inst:WEG_FailureCause_ExcessGrease :givesRiseToEvent inst:WEG_FailureMode_BearingOverheating .
+inst:WEG_FailureMode_BearingOverheating :hasConsequence inst:WEG_FailureEffect_BearingFailure .
+
+inst:WEG_Risk_BearingOverheating a :Risk ;
+    rdfs:label "Risk: bearing overheating from over-lubrication" ;
+    :appliesTo inst:WEG_W22_IEC132_Motor ;
+    :hasRiskSource inst:WEG_FailureCause_ExcessGrease ;
+    :isTreatedBy inst:WEG_Treatment_FollowLubricationSpec ;
+    :levelOfRiskStatus :WithheldJudgment ;
+    :withheldReason "The manual gives no consequence or likelihood rating; assigning a level of risk requires a safety engineer." .
+
+inst:WEG_Treatment_FollowLubricationSpec a :RiskTreatment ;
+    rdfs:label "Regrease at the specified interval and amount -- Bearing 6308, W22 TEFC IEC 132" ;
+    :appliesControl inst:WEG_LubricationInterval_Bearing6308_W22TEFC132 .
+
+inst:WEG_FailureCause_Misalignment a :FailureCause ;
+    rdfs:label "Motor incorrectly aligned/leveled with driven machine" ;
+    :description "Motor not correctly aligned and leveled with the driven machine during coupling installation." ;
+    :sourceManual "WEG IOM Manual §6.2.1" .
+
+inst:WEG_FailureMode_ShaftDistortion a :FailureMode ;
+    rdfs:label "Shaft distortion or breakage" ;
+    :occursIn inst:WEG_W22_Shaft ;
+    :sourceManual "WEG IOM Manual §6.2.1" .
+
+inst:WEG_FailureEffect_ShaftBreakage a :FailureEffect ;
+    rdfs:label "Shaft breakage" ;
+    :description "Catastrophic mechanical failure of the shaft, requiring motor replacement or rebuild." ;
+    :sourceManual "WEG IOM Manual §6.2.1" .
+
+inst:WEG_FailureCause_Misalignment :givesRiseToEvent inst:WEG_FailureMode_ShaftDistortion .
+inst:WEG_FailureMode_ShaftDistortion :hasConsequence inst:WEG_FailureEffect_ShaftBreakage .
+
+inst:WEG_Risk_ShaftDistortion a :Risk ;
+    rdfs:label "Risk: shaft distortion from misalignment" ;
+    :appliesTo inst:WEG_W22_IEC132_Motor ;
+    :hasRiskSource inst:WEG_FailureCause_Misalignment ;
+    :isTreatedBy inst:WEG_Treatment_LevelAndAlign ;
+    :levelOfRiskStatus :WithheldJudgment ;
+    :withheldReason "The manual gives no consequence or likelihood rating; assigning a level of risk requires a safety engineer." .
+
+inst:WEG_Treatment_LevelAndAlign a :RiskTreatment ;
+    rdfs:label "Level and align motor to driven machine" ;
+    :appliesControl inst:WEG_CouplingAlignmentProcedure .
+
+inst:WEG_PilotFMEA a :FMEA ;
+    rdfs:label "Pilot FMEA session -- WEG W22 IEC 132 motor, bearing + coupling" ;
+    :identifiesRisk inst:WEG_Risk_BearingOverheating, inst:WEG_Risk_ShaftDistortion ;
+    rdfs:comment "Two failure modes only -- a pilot extraction, not a complete FMEA of this motor. hasLevelOfRisk is deliberately left unpopulated on both Risks: the manual gives no consequence/likelihood ratings, and assigning them without a source would be fabrication. Criticality scoring requires a human safety engineer." .
+
+## --- Cross-layer mapping decisions ---
+
+inst:Mapping_WEG_Deenergize_NR10_10_13_1 a :MappingDecision ;
+    rdfs:label "WEG de-energize-before-service warning <-> NR-10 §10.13.1 de-energization sequence" ;
+    :concernsNode inst:WEG_DeenergizeAndStopBeforeService, inst:NR10_10_13_1 ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Both require the motor to be de-energized before work; the manual states only the end condition, the NR the full 7-step sequence." .
+
+inst:Mapping_WEG_Alignment_NR12_12_5_9 a :MappingDecision ;
+    rdfs:label "WEG leveling/alignment procedure <-> NR-12 §12.5.9 power-transmission guarding" ;
+    :concernsNode inst:WEG_CouplingAlignmentProcedure, inst:NR12_12_5_9 ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Both concern the coupling, from different angles (mechanical integrity vs. guarding); linked so installation queries surface both, not because one implements the other." .
+
+inst:Mapping_WEG_Lubrication_NR12_12_11_1 a :MappingDecision ;
+    rdfs:label "WEG regreasing interval <-> NR-12 §12.11.1 maintain per manufacturer periodicity" ;
+    :concernsNode inst:WEG_LubricationInterval_Bearing6308_W22TEFC132, inst:NR12_12_11_1 ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "NR-12 §12.11.1 delegates the maintenance periodicity to the manufacturer; Table 8.1 is WEG's stated periodicity for this bearing." .
+
+## --- Extent of extraction from this manual ---
+
+inst:Coverage_WEG_IOM_Manual a :CoverageGapRecord ;
+    rdfs:label "WEG IOM manual: pilot extraction only" ;
+    :concernsSource "WEG IOM Manual (Doc 50033244, Rev 43, 04/2026)" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only the sections cited in this file were extracted, for one motor (W22, IEC frame 132, TEFC) and four components (bearing, terminal box, coupling, shaft). Frame, stator, rotor, windings and cooling fan have no instances; other frame sizes, bearing types and lubrication-table rows were not extracted." .

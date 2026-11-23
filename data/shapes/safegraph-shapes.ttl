@@ -1,0 +1,167 @@
+@prefix :     <http://safegraph.example.org/ontology#> .
+@prefix sgsh: <http://safegraph.example.org/shapes#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# SafeGraph SHACL shapes
+#
+# Validate with:
+#   pyshacl -s data/shapes/safegraph-shapes.ttl -i rdfs <merged data>.ttl
+#
+# Kept outside data/ontology/ so retrieval never loads it.
+#################################################################
+
+# Sh1 -- every citable node is either cited or explicitly classified
+sgsh:CitableShape a sh:NodeShape ;
+    sh:targetClass :Control, :Hazard, :RegulatoryConstraint ;   # :MaintenanceProcedure is a :Control subclass
+    sh:or (
+        [ sh:path :sourceManual ; sh:minCount 1 ]
+        [ sh:path :sourceClause ; sh:minCount 1 ]
+        [ sh:path :hasEpistemicStatus ; sh:minCount 1 ]
+    ) ;
+    sh:message "Citable node has no :sourceManual, no :sourceClause and no explicit :hasEpistemicStatus." .
+
+# Sh2 -- regulatory constraint shape (the paper's Section III-C pattern)
+sgsh:RegulatoryConstraintShape a sh:NodeShape ;
+    sh:targetClass :RegulatoryConstraint ;
+    sh:property [ sh:path :sourceClause ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path :sourceNR ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "NR-01" "NR-05" "NR-06" "NR-07" "NR-09" "NR-10" "NR-11" "NR-12" "NR-15" "NR-17" "NR-20" "NR-26" "NR-35" ) ] ;
+    sh:property [ sh:path :hasPredicate ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( :Requires :Prohibits :Limits :Scopes ) ] ;
+    sh:property [ sh:path :constraintObjectDescription ; sh:minCount 1 ] ;
+    sh:or (
+        [ sh:path :appliesToEquipment ; sh:minCount 1 ]
+        [ sh:path :appliesToActivity ; sh:minCount 1 ]
+    ) ;
+    sh:message "RegulatoryConstraint is missing its clause, NR, predicate, description, or target." .
+
+# Sh3 -- placeholder controls must say which constraint they came from
+sgsh:PlaceholderControlShape a sh:NodeShape ;
+    sh:targetClass :Control ;
+    sh:or (
+        [ sh:not [ sh:path :hasEpistemicStatus ; sh:hasValue :Placeholder ] ]
+        [ sh:path :derivedFromConstraint ; sh:minCount 1 ]
+    ) ;
+    sh:message "Placeholder control has no :derivedFromConstraint." .
+
+# Sh4 -- a Risk either has a level of risk or says why not
+sgsh:RiskShape a sh:NodeShape ;
+    sh:targetClass :Risk ;
+    sh:property [ sh:path :appliesTo ; sh:minCount 1 ] ;
+    sh:property [ sh:path :hasRiskSource ; sh:minCount 1 ] ;
+    sh:or (
+        [ sh:path :hasLevelOfRisk ; sh:minCount 1 ]
+        [ sh:and (
+            [ sh:path :levelOfRiskStatus ; sh:hasValue :WithheldJudgment ]
+            [ sh:path :withheldReason ; sh:minCount 1 ]
+          ) ]
+    ) ;
+    sh:message "Risk has neither a level of risk nor an explicit, explained :WithheldJudgment." .
+
+# Sh5 -- FMEA nodes carry a source and are placed in a component
+sgsh:FailureModeShape a sh:NodeShape ;
+    sh:targetClass :FailureMode ;
+    sh:property [ sh:path :occursIn ; sh:minCount 1 ; sh:class :SystemElement ] ;
+    sh:property [ sh:path :sourceManual ; sh:minCount 1 ] ;
+    sh:message "FailureMode lacks a component (:occursIn) or a source." .
+
+sgsh:FMEASourceShape a sh:NodeShape ;
+    sh:targetClass :FailureCause, :FailureEffect ;
+    sh:property [ sh:path :sourceManual ; sh:minCount 1 ] ;
+    sh:message "FMEA cause/effect has no source." .
+
+# Sh6 -- the two lubrication quantities stay apart
+sgsh:LubricationShape a sh:NodeShape ;
+    sh:targetClass :MaintenanceProcedure ;
+    sh:property [ sh:path :intervalHours ; sh:maxCount 0 ;
+                  sh:message ":intervalHours is deprecated; use :regreasingIntervalHours or :lubricationLifeHours." ] ;
+    sh:not [ sh:and (
+        [ sh:path :regreasingIntervalHours ; sh:minCount 1 ]
+        [ sh:path :lubricationLifeHours ; sh:minCount 1 ]
+    ) ] ;
+    sh:message "A procedure cannot carry both a regreasing interval and a sealed-bearing lubrication life." .
+
+# Sh7 -- citation strings hold the citation only
+sgsh:CitationStringShape a sh:NodeShape ;
+    sh:targetSubjectsOf :sourceManual ;
+    sh:property [ sh:path :sourceManual ; sh:not [ sh:pattern "verified" ; sh:flags "i" ] ;
+                  sh:message "Put verification notes in :verificationMethod, not in the citation string." ] .
+
+# Sh8 -- assumptions and decisions are always classified
+sgsh:AssumptionShape a sh:NodeShape ;
+    sh:targetClass :ModelingAssumption ;
+    sh:property [ sh:path :assumesActivity ; sh:minCount 1 ] ;
+    sh:property [ sh:path :hasEpistemicStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( :FlaggedAssumption :SupersededAssumption ) ] ;
+    sh:or (
+        [ sh:not [ sh:path :hasEpistemicStatus ; sh:hasValue :SupersededAssumption ] ]
+        [ sh:path :supersededBy ; sh:minCount 1 ]
+    ) ;
+    sh:message "ModelingAssumption needs one status; a superseded one must name what superseded it." .
+
+sgsh:DecisionShape a sh:NodeShape ;
+    sh:targetClass :EntityResolutionDecision, :MappingDecision ;
+    sh:property [ sh:path :concernsNode ; sh:minCount 2 ] ;
+    sh:property [ sh:path :hasOutcome ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path :rationale ; sh:minCount 1 ] ;
+    sh:property [ sh:path :hasEpistemicStatus ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( :PendingAuthorization :Authorized ) ] ;
+    sh:or (
+        [ sh:not [ sh:path :hasEpistemicStatus ; sh:hasValue :Authorized ] ]
+        [ sh:and ( [ sh:path :authorizedBy ; sh:minCount 1 ] [ sh:path :authorizedOn ; sh:minCount 1 ] ) ]
+    ) ;
+    sh:message "Decision needs nodes, one outcome, a rationale and a status; an authorized one needs who and when." .
+
+sgsh:CoverageGapShape a sh:NodeShape ;
+    sh:targetClass :CoverageGapRecord ;
+    sh:property [ sh:path :concernsSource ; sh:minCount 1 ] ;
+    sh:property [ sh:path :hasEpistemicStatus ; sh:hasValue :KnownCoverageGap ] .
+
+# Sh9 -- every motor names exactly one manufacturer
+sgsh:MotorShape a sh:NodeShape ;
+    sh:targetClass :Motor ;
+    sh:property [ sh:path :manufacturedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class :Manufacturer ] ;
+    sh:property [ sh:path :hasComponent ; sh:minCount 1 ] .
+
+# Sh10 -- ISO 45001: every control sits at exactly one level of the
+# hierarchy of controls, so a new manufacturer's controls cannot enter unclassified.
+sgsh:ControlHierarchyShape a sh:NodeShape ;
+    sh:targetClass :Control ;
+    sh:property [ sh:path :hierarchyLevel ; sh:minCount 1 ; sh:maxCount 1 ; sh:class :ControlHierarchyLevel ;
+                  sh:message "Every control needs exactly one ISO 45001 hierarchy level (§8.1.2)." ] .
+
+sgsh:ControlHierarchyLevelShape a sh:NodeShape ;
+    sh:targetClass :ControlHierarchyLevel ;
+    sh:property [ sh:path :hierarchyRank ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                  sh:minInclusive 1 ; sh:maxInclusive 5 ] ;
+    sh:property [ sh:path :sourceStandardClause ; sh:minCount 1 ] .
+
+sgsh:OHSHazardShape a sh:NodeShape ;
+    sh:targetClass :OHSHazard ;
+    sh:property [ sh:path :identifiedUnderFactor ; sh:minCount 1 ; sh:class :HazardIdentificationFactor ;
+                  sh:message "An OH&S hazard should name the §6.1.2.1 factor under which it is identified." ] .
+
+sgsh:StandardVocabularyShape a sh:NodeShape ;
+    sh:targetClass :HazardIdentificationFactor ;
+    sh:property [ sh:path :sourceStandardClause ; sh:minCount 1 ] .
+
+# Sh11 -- every prevention level belongs to one hierarchy, has a rank and a
+# source clause; every NR level is aligned with exactly one ISO 45001 level.
+sgsh:PreventionLevelShape a sh:NodeShape ;
+    sh:targetClass :PreventionLevel ;
+    sh:property [ sh:path :inHierarchy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class :PreventionHierarchy ] ;
+    sh:property [ sh:path :hierarchyRank ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path :sourceStandardClause ; sh:minCount 1 ] .
+
+sgsh:NRPreventionLevelShape a sh:NodeShape ;
+    sh:targetClass :PreventionLevel ;
+    sh:or ( [ sh:class :ControlHierarchyLevel ]
+            [ sh:path :alignedWithISOLevel ; sh:minCount 1 ; sh:maxCount 1 ; sh:class :ControlHierarchyLevel ] ) ;
+    sh:message "An NR prevention level must be aligned with exactly one ISO 45001 level." .
+
+sgsh:HierarchyClauseShape a sh:NodeShape ;
+    sh:targetSubjectsOf :establishesHierarchy ;
+    sh:class :RegulatoryConstraint .

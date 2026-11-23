@@ -1,0 +1,66 @@
+[project]
+name = "safegraph-qa"
+version = "0.4.0"
+description = "Compare no-context, vector RAG and SafeGraph graph-RAG question answering on the same questions"
+readme = "README.md"
+authors = [
+    { name = "Rodrigo Alcântara", email = "maikerdralcantara@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "rdflib>=7.6.0",
+    "requests>=2.34.2",
+    "numpy",  # embedding search in text_retrieval/, bootstrap confidence intervals in reporting/
+]
+# The PyPI "pdftotext" binding is intentionally absent: scripts/build_corpus.py
+# calls the pdftotext command-line tool from poppler-utils (a system package).
+
+[project.optional-dependencies]
+rerank = [
+    "sentence-transformers>=3",  # the hybrid-rag cross-encoder (BAAI/bge-reranker-v2-m3)
+    "torch",                     # listed directly so [tool.uv.sources] can pin the CPU build
+]
+
+[project.scripts]
+safegraph-qa = "safegraph_qa.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+shapes = ["pyshacl>=0.26"]
+plots = ["matplotlib>=3.8"]
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"
+
+# CPU-only torch on Linux: avoids the nvidia-*-cu13 packages and triton (several GB)
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "D"]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+strict = true

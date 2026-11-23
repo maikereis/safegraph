@@ -1,0 +1,14 @@
+# Competency question: which prevention hierarchies does the graph hold,
+# how does each level align with ISO 45001 §8.1.2, and does an NR clause support it?
+
+PREFIX :     <http://safegraph.example.org/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?hierarchy ?rank ?level ?isoLevel ?clause
+WHERE {
+  ?l a :PreventionLevel ; :inHierarchy ?h ; :hierarchyRank ?rank ; rdfs:label ?level ;
+     :sourceStandardClause ?clause .
+  ?h rdfs:label ?hierarchy .
+  OPTIONAL { ?l :alignedWithISOLevel ?iso . ?iso rdfs:label ?isoLevel . }
+}
+ORDER BY ?hierarchy ?rank

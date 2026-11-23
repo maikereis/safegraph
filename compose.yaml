@@ -1,0 +1,69 @@
+# Ollama for SafeGraph QA, sized for a single 8 GB GPU (e.g. RTX 3070).
+#
+#   cp .env.example .env          # then check the model tag and pin the version
+#   docker compose up -d          # starts Ollama and pulls the chat and embedding models once
+#   docker compose logs -f model-pull
+#   docker exec -it ollama ollama ps   # PROCESSOR should read "100% GPU" during a request
+#
+# Requires GPU access from Docker: Docker Desktop with the WSL 2 backend
+# provides it; on plain Linux install the NVIDIA Container Toolkit.
+
+services:
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-latest}
+    container_name: ollama              # keeps `docker exec -it ollama ...` working
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"         # localhost only; not reachable from the network
+    volumes:
+      - ollama:/root/.ollama            # downloaded models survive container rebuilds
+    environment:
+      # The chat model (GPU) and the embedding model stay loaded together; with
+      # 1, each vector-rag question would unload the chat model and reload it.
+      # safegraph-qa runs the embedding model on the CPU (--no-embed-gpu, the
+      # default), so the GPU holds only the chat model: `ollama ps` should show
+      # the chat model at 100% GPU and the embedding model at 100% CPU. Ollama
+      # keeps a separate copy per num_ctx value, so do not raise this further.
+      OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-2}
+      # One request at a time. Each parallel slot reserves its own context
+      # memory, and the evaluation runs requests one after another anyway.
+      OLLAMA_NUM_PARALLEL: "1"
+      # Unload the model after 10 idle minutes, freeing the GPU for other work.
+      OLLAMA_KEEP_ALIVE: "10m"
+      # Halve context memory if the model still does not fit at 100% GPU.
+      # This changes the numbers the model computes slightly: if you enable
+      # it, report it in the paper as part of the experimental setup.
+      OLLAMA_FLASH_ATTENTION: ${OLLAMA_FLASH_ATTENTION:-0}
+      OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-f16}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Pulls the evaluation and embedding models once the server is healthy, then exits.
+  # Re-running it is harmless: an up-to-date model is not downloaded again.
+  model-pull:
+    image: ollama/ollama:${OLLAMA_VERSION:-latest}
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull ${SAFEGRAPH_MODEL:-qwen3:4b-instruct-2507-q4_K_M} && ollama pull ${SAFEGRAPH_EMBED_MODEL:-bge-m3}"]
+    restart: "no"
+
+volumes:
+  ollama:
+    # A fixed name instead of "<project>_ollama", so models already pulled
+    # by a container started with `-v ollama:/root/.ollama` are reused.
+    name: ollama

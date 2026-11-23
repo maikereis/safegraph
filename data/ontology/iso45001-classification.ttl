@@ -1,0 +1,780 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix inst: <http://safegraph.example.org/instances#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# ISO 45001:2018 classification of the pilot graph
+#
+# Places every :Control of the pilot in the ISO 45001 hierarchy of
+# controls (§8.1.2) and types the two terminal-box hazards as OH&S
+# hazards (§3.19) with their hazard-identification factor (§6.1.2.1).
+# Each placement is a classification judgment, so each is recorded as a
+# :MappingDecision with :PendingAuthorization and its rationale, exactly
+# like the cross-layer links.
+#
+# Kept in its own file so the classification can be reviewed, replaced
+# or extended (a third manufacturer's controls) without touching the
+# extracted facts. Source checked against the complete ISO 45001:2018
+# text: §3.19, §6.1.2.1, §8.1.2 (verified on the rendered page) and the
+# Annex A.8.1.1 / A.8.1.2 examples.
+#################################################################
+
+inst:LockoutTagoutElectricalProcedure :hierarchyLevel :Elimination .
+inst:Classification_LockoutTagoutElectricalProcedure a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of LockoutTagoutElectricalProcedure" ;
+    :concernsNode inst:LockoutTagoutElectricalProcedure, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_1 ;
+    :rationale "NR-10 §10.5.1 (2026 text, in the corpus) names de-energization, carried out by this procedure (§10.13.1), as the elimination of the electrical hazard. Corrects the 0.4 classification as an administrative control." .
+
+inst:LockoutTagoutMechanicalProcedure :hierarchyLevel :Elimination .
+inst:Classification_LockoutTagoutMechanicalProcedure a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of LockoutTagoutMechanicalProcedure" ;
+    :concernsNode inst:LockoutTagoutMechanicalProcedure, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Isolating and locking out every energy source removes the hazard during the work -- by analogy with NR-10 §10.5.1; no NR-12 clause states it. Revised from administrative control in 0.4." .
+
+inst:ArcFlashPPE :hierarchyLevel :PersonalProtectiveEquipmentLevel .
+inst:Classification_ArcFlashPPE a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of ArcFlashPPE" ;
+    :concernsNode inst:ArcFlashPPE, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Arc-flash protective clothing selected per NR-10 Annex IV: personal protective equipment (A.8.1.2 e)." .
+
+inst:FixedOrInterlockedGuard :hierarchyLevel :EngineeringControl .
+inst:Classification_FixedOrInterlockedGuard a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of FixedOrInterlockedGuard" ;
+    :concernsNode inst:FixedOrInterlockedGuard, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Machine guarding is an explicit engineering-control example (A.8.1.2 c)." .
+
+inst:WEG_DeenergizeAndStopBeforeService :hierarchyLevel :Elimination .
+inst:Classification_WEG_DeenergizeAndStopBeforeService a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of WEG_DeenergizeAndStopBeforeService" ;
+    :concernsNode inst:WEG_DeenergizeAndStopBeforeService, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_1 ;
+    :rationale "Disconnecting the motor from the supply before work is de-energization, which NR-10 §10.5.1 names as elimination. Revised from administrative control in 0.4." .
+
+inst:WEG_DischargeCapacitorsBeforeContact :hierarchyLevel :Elimination .
+inst:Classification_WEG_DischargeCapacitorsBeforeContact a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of WEG_DischargeCapacitorsBeforeContact" ;
+    :concernsNode inst:WEG_DischargeCapacitorsBeforeContact, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Discharging stored energy before contact completes de-energization (absence of voltage) -- by analogy with NR-10 §10.5.1. Revised from administrative control in 0.4." .
+
+inst:WEG_CouplingGeneralGuidance :hierarchyLevel :AdministrativeControl .
+inst:Classification_WEG_CouplingGeneralGuidance a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of WEG_CouplingGeneralGuidance" ;
+    :concernsNode inst:WEG_CouplingGeneralGuidance, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Guidance on tools, flexible couplings and load limits given as instructions. Choosing a flexible coupling is a design measure closer to an engineering control; classified by its form in the manual (an instruction)." .
+
+inst:WEG_CouplingAlignmentProcedure :hierarchyLevel :AdministrativeControl .
+inst:Classification_WEG_CouplingAlignmentProcedure a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of WEG_CouplingAlignmentProcedure" ;
+    :concernsNode inst:WEG_CouplingAlignmentProcedure, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "An installation procedure with a tolerance to verify (A.8.1.2 d)." .
+
+inst:WEG_LubricationInterval_Bearing6308_W22TEFC132 :hierarchyLevel :AdministrativeControl .
+inst:Classification_WEG_LubricationInterval_Bearing6308_W22TEFC132 a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of WEG_LubricationInterval_Bearing6308_W22TEFC132" ;
+    :concernsNode inst:WEG_LubricationInterval_Bearing6308_W22TEFC132, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A preventive-maintenance schedule (A.8.1.1 c; A.8.1.2 d: periodic inspections)." .
+
+inst:ABB_DoNotOpenTerminalBoxWhileEnergized :hierarchyLevel :AdministrativeControl .
+inst:Classification_ABB_DoNotOpenTerminalBoxWhileEnergized a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of ABB_DoNotOpenTerminalBoxWhileEnergized" ;
+    :concernsNode inst:ABB_DoNotOpenTerminalBoxWhileEnergized, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A prohibition addressed to workers (A.8.1.2 d)." .
+
+inst:ABB_CouplingFittingGuidance :hierarchyLevel :AdministrativeControl .
+inst:Classification_ABB_CouplingFittingGuidance a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of ABB_CouplingFittingGuidance" ;
+    :concernsNode inst:ABB_CouplingFittingGuidance, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "An instruction on how to fit coupling halves and pulleys (A.8.1.2 d)." .
+
+inst:ABB_AlignmentProcedure :hierarchyLevel :AdministrativeControl .
+inst:Classification_ABB_AlignmentProcedure a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of ABB_AlignmentProcedure" ;
+    :concernsNode inst:ABB_AlignmentProcedure, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "An installation procedure with a tolerance to verify (A.8.1.2 d)." .
+
+inst:ABB_LubricationLife_IEC132_4to8pole_40C :hierarchyLevel :AdministrativeControl .
+inst:Classification_ABB_LubricationLife_IEC132_4to8pole_40C a :MappingDecision ;
+    rdfs:label "ISO 45001 hierarchy level of ABB_LubricationLife_IEC132_4to8pole_40C" ;
+    :concernsNode inst:ABB_LubricationLife_IEC132_4to8pole_40C, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A maintenance figure that schedules bearing replacement (A.8.1.1 c: preventive maintenance)." .
+
+## --- OH&S hazards (§3.19) and their identification factor (§6.1.2.1) ---
+
+inst:WEG_ResidualVoltageHazard a :OHSHazard ;
+    :identifiedUnderFactor :HIF_EquipmentAndWorkplace, :HIF_LifecycleIncludingMaintenance .
+inst:ABB_ResidualVoltageHazard a :OHSHazard ;
+    :identifiedUnderFactor :HIF_EquipmentAndWorkplace, :HIF_LifecycleIncludingMaintenance .
+
+inst:Classification_ResidualVoltageHazards a :MappingDecision ;
+    rdfs:label "Terminal-box residual voltage hazards typed as OH&S hazards" ;
+    :concernsNode inst:WEG_ResidualVoltageHazard, inst:ABB_ResidualVoltageHazard, :OHSHazard ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Both warn of electric shock, a potential cause of injury (ISO 45001 §3.19). They arise from equipment (§6.1.2.1 b 1) during maintenance (§6.1.2.1 b 2)." .
+
+## --- What of ISO 45001 is and is not in the graph ---
+
+inst:Coverage_ISO45001 a :CoverageGapRecord ;
+    rdfs:label "ISO 45001:2018: formalized at schema level only" ;
+    :concernsSource "ISO 45001:2018" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Formalized: the terms of §3 that refine ISO Guide 73 for injury and ill health, the hazard identification factors of §6.1.2.1, the hierarchy of controls of §8.1.2 with the Annex A.8.1.2 examples, and incidents, nonconformities and corrective action (§3.34-3.36, §10.2). Not formalized: the management-system requirements on an organization (context, leadership and worker participation, planning, support, operation, performance evaluation, improvement) -- the graph models equipment and regulations, not an organization -- so no ISO 45001 requirement is retrievable as a clause." .
+
+
+#################################################################
+
+## Classification of regulatory constraints and alignment of the NR
+
+## prevention hierarchies with ISO 45001 §8.1.2. :supportedByConstraint
+
+## marks decisions resting on an NR's own wording; the others rest on
+
+## the builder's judgment. All await review.
+
+#################################################################
+
+
+
+## --- NR levels aligned with ISO 45001 ---
+
+inst:NR01_L1_Elimination :alignedWithISOLevel :Elimination .
+inst:Alignment_NR01_L1_Elimination a :MappingDecision ;
+    rdfs:label "Elimination of risk factors (NR-01 §1.4.1(g)(I)) aligned with ISO 45001 Elimination" ;
+    :concernsNode inst:NR01_L1_Elimination, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Same measure under the same name." .
+
+inst:NR01_L2_Collective :alignedWithISOLevel :EngineeringControl .
+inst:Alignment_NR01_L2_Collective a :MappingDecision ;
+    rdfs:label "Collective protection measures (NR-01 §1.4.1(g)(II)) aligned with ISO 45001 EngineeringControl" ;
+    :concernsNode inst:NR01_L2_Collective, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Collective protection corresponds to engineering controls (ISO 45001 A.8.1.2 c lists collective protective measures there)." .
+
+inst:NR01_L3_Administrative :alignedWithISOLevel :AdministrativeControl .
+inst:Alignment_NR01_L3_Administrative a :MappingDecision ;
+    rdfs:label "Administrative or work-organization measures (NR-01 §1.4.1(g)(III)) aligned with ISO 45001 AdministrativeControl" ;
+    :concernsNode inst:NR01_L3_Administrative, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Administrative measures under the same name; ISO places reorganization of work with engineering controls, NR-01 with administrative measures." .
+
+inst:NR01_L4_Individual :alignedWithISOLevel :PersonalProtectiveEquipmentLevel .
+inst:Alignment_NR01_L4_Individual a :MappingDecision ;
+    rdfs:label "Individual protection measures (NR-01 §1.4.1(g)(IV)) aligned with ISO 45001 PersonalProtectiveEquipmentLevel" ;
+    :concernsNode inst:NR01_L4_Individual, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Individual protection is PPE." .
+
+inst:NR10_L1_Deenergization :alignedWithISOLevel :Elimination .
+inst:Alignment_NR10_L1_Deenergization a :MappingDecision ;
+    rdfs:label "Elimination of the electrical hazard by de-energization (NR-10 §10.5.1) aligned with ISO 45001 Elimination" ;
+    :concernsNode inst:NR10_L1_Deenergization, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "NR-10 itself calls de-energization the elimination of the hazard (§10.5 'Eliminação do perigo')." .
+
+inst:NR10_L2_Collective :alignedWithISOLevel :EngineeringControl .
+inst:Alignment_NR10_L2_Collective a :MappingDecision ;
+    rdfs:label "Collective protection measures (chapter 10.6) (NR-10 §10.5.4) aligned with ISO 45001 EngineeringControl" ;
+    :concernsNode inst:NR10_L2_Collective, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Insulation, barriers, enclosures, grounding, automatic disconnection: engineering controls." .
+
+inst:NR10_L3_Administrative :alignedWithISOLevel :AdministrativeControl .
+inst:Alignment_NR10_L3_Administrative a :MappingDecision ;
+    rdfs:label "Administrative and work-organization measures (chapter 10.7) (NR-10 §10.5.4(a)) aligned with ISO 45001 AdministrativeControl" ;
+    :concernsNode inst:NR10_L3_Administrative, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Procedures, work permits, signage, risk analysis: administrative controls." .
+
+inst:NR10_L4_Individual :alignedWithISOLevel :PersonalProtectiveEquipmentLevel .
+inst:Alignment_NR10_L4_Individual a :MappingDecision ;
+    rdfs:label "Individual protection measures (chapter 10.11) (NR-10 §10.5.4(b)) aligned with ISO 45001 PersonalProtectiveEquipmentLevel" ;
+    :concernsNode inst:NR10_L4_Individual, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Individual protection is PPE." .
+
+inst:NR12_L1_Collective :alignedWithISOLevel :EngineeringControl .
+inst:Alignment_NR12_L1_Collective a :MappingDecision ;
+    rdfs:label "Collective protection measures (NR-12 §12.1.8(a)) aligned with ISO 45001 EngineeringControl" ;
+    :concernsNode inst:NR12_L1_Collective, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Guards, interlocks and safety devices: engineering controls. NR-12 lists no elimination level." .
+
+inst:NR12_L2_Administrative :alignedWithISOLevel :AdministrativeControl .
+inst:Alignment_NR12_L2_Administrative a :MappingDecision ;
+    rdfs:label "Administrative or work-organization measures (NR-12 §12.1.8(b)) aligned with ISO 45001 AdministrativeControl" ;
+    :concernsNode inst:NR12_L2_Administrative, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Same measure under the same name." .
+
+inst:NR12_L3_Individual :alignedWithISOLevel :PersonalProtectiveEquipmentLevel .
+inst:Alignment_NR12_L3_Individual a :MappingDecision ;
+    rdfs:label "Individual protection measures (NR-12 §12.1.8(c)) aligned with ISO 45001 PersonalProtectiveEquipmentLevel" ;
+    :concernsNode inst:NR12_L3_Individual, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Individual protection is PPE." .
+
+inst:NR15_L1_GeneralMeasures :alignedWithISOLevel :EngineeringControl .
+inst:Alignment_NR15_L1_GeneralMeasures a :MappingDecision ;
+    rdfs:label "General measures keeping the environment within tolerance limits (NR-15 §15.4.1(a)) aligned with ISO 45001 EngineeringControl" ;
+    :concernsNode inst:NR15_L1_GeneralMeasures, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Measures acting on the environment (e.g. noise reduction at source or enclosure): engineering controls; some could be elimination or substitution." .
+
+inst:NR15_L2_PPE :alignedWithISOLevel :PersonalProtectiveEquipmentLevel .
+inst:Alignment_NR15_L2_PPE a :MappingDecision ;
+    rdfs:label "Personal protective equipment (NR-15 §15.4.1(b)) aligned with ISO 45001 PersonalProtectiveEquipmentLevel" ;
+    :concernsNode inst:NR15_L2_PPE, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "PPE." .
+
+inst:NR35_L1_AvoidWorkAtHeight :alignedWithISOLevel :Elimination .
+inst:Alignment_NR35_L1_AvoidWorkAtHeight a :MappingDecision ;
+    rdfs:label "Avoid work at height (NR-35 §35.5.2(a)) aligned with ISO 45001 Elimination" ;
+    :concernsNode inst:NR35_L1_AvoidWorkAtHeight, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Avoiding the work at height removes the fall hazard." .
+
+inst:NR35_L2_EliminateFallRisk :alignedWithISOLevel :EngineeringControl .
+inst:Alignment_NR35_L2_EliminateFallRisk a :MappingDecision ;
+    rdfs:label "Eliminate the fall risk (NR-35 §35.5.2(b)) aligned with ISO 45001 EngineeringControl" ;
+    :concernsNode inst:NR35_L2_EliminateFallRisk, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Guard rails and similar collective measures; ISO 45001 A.8.1.2 c gives 'guard rails' as an engineering-control example." .
+
+inst:NR35_L3_MinimizeConsequences :alignedWithISOLevel :PersonalProtectiveEquipmentLevel .
+inst:Alignment_NR35_L3_MinimizeConsequences a :MappingDecision ;
+    rdfs:label "Minimize the consequences of a fall (NR-35 §35.5.2(c)) aligned with ISO 45001 PersonalProtectiveEquipmentLevel" ;
+    :concernsNode inst:NR35_L3_MinimizeConsequences, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Fall-arrest systems; mostly individual (harness, lanyard), though collective nets also arrest falls -- a reviewer may split this level." .
+
+
+## --- Level of the measure each constraint requires ---
+
+inst:NR05_5_3_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR05_5_3_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR05_5_3_1" ;
+    :concernsNode inst:NR05_5_3_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR07_7_5_6 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR07_7_5_6 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR07_7_5_6" ;
+    :concernsNode inst:NR07_7_5_6, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR10_10_5_1 :requiresMeasureAtLevel :Elimination .
+inst:LevelOf_NR10_10_5_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_5_1" ;
+    :concernsNode inst:NR10_10_5_1, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_1 ;
+    :rationale "Removes the hazard during the work (NR-10 §10.5.1 calls de-energization elimination)." .
+
+inst:NR10_10_6_2 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR10_10_6_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_6_2" ;
+    :concernsNode inst:NR10_10_6_2, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR10_10_6_3 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR10_10_6_3 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_6_3" ;
+    :concernsNode inst:NR10_10_6_3, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR10_10_7_5 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_7_5 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_7_5" ;
+    :concernsNode inst:NR10_10_7_5, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR10_10_7_7 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_7_7 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_7_7" ;
+    :concernsNode inst:NR10_10_7_7, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR10_10_13_2 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_13_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_13_2" ;
+    :concernsNode inst:NR10_10_13_2, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR10_10_13_3 :requiresMeasureAtLevel :Elimination .
+inst:LevelOf_NR10_10_13_3 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_13_3" ;
+    :concernsNode inst:NR10_10_13_3, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_1 ;
+    :rationale "Removes the hazard during the work (NR-10 §10.5.1 calls de-energization elimination)." .
+
+inst:NR11_11_1_3 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR11_11_1_3 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR11_11_1_3" ;
+    :concernsNode inst:NR11_11_1_3, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR11_11_1_5 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR11_11_1_5 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR11_11_1_5" ;
+    :concernsNode inst:NR11_11_1_5, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR12_12_1_10 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_1_10 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_1_10" ;
+    :concernsNode inst:NR12_12_1_10, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR12_12_3_1 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_3_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_3_1" ;
+    :concernsNode inst:NR12_12_3_1, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR12_12_4_1 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_4_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_4_1" ;
+    :concernsNode inst:NR12_12_4_1, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR12_12_5_1 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_5_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_5_1" ;
+    :concernsNode inst:NR12_12_5_1, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR12_12_1_8 ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR12_12_5_2 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_5_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_5_2" ;
+    :concernsNode inst:NR12_12_5_2, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR12_12_1_8 ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR12_12_6_1 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_6_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_6_1" ;
+    :concernsNode inst:NR12_12_6_1, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR12_12_1_8 ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR12_12_6_3 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_6_3 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_6_3" ;
+    :concernsNode inst:NR12_12_6_3, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR12_12_11_2 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_11_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_11_2" ;
+    :concernsNode inst:NR12_12_11_2, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR12_12_11_5 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_11_5 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_11_5" ;
+    :concernsNode inst:NR12_12_11_5, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR12_12_12_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_12_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_12_1" ;
+    :concernsNode inst:NR12_12_12_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR12_12_14_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_14_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_14_1" ;
+    :concernsNode inst:NR12_12_14_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR17_17_5_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR17_17_5_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR17_17_5_1" ;
+    :concernsNode inst:NR17_17_5_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR17_17_5_4 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR17_17_5_4 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR17_17_5_4" ;
+    :concernsNode inst:NR17_17_5_4, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR20_20_13_2 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR20_20_13_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR20_20_13_2" ;
+    :concernsNode inst:NR20_20_13_2, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A technical or collective protection measure (ISO 45001 A.8.1.2 c)." .
+
+inst:NR20_20_13_3 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR20_20_13_3 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR20_20_13_3" ;
+    :concernsNode inst:NR20_20_13_3, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR26_26_3_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR26_26_3_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR26_26_3_1" ;
+    :concernsNode inst:NR26_26_3_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR26_26_5_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR26_26_5_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR26_26_5_1" ;
+    :concernsNode inst:NR26_26_5_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR35_35_4_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR35_35_4_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR35_35_4_1" ;
+    :concernsNode inst:NR35_35_4_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "A procedure, record, signage, training, health-surveillance or work-organization measure (ISO 45001 A.8.1.2 d)." .
+
+inst:NR10_10_13_1 :requiresMeasureAtLevel :Elimination .
+inst:LevelOf_NR10_10_13_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_13_1" ;
+    :concernsNode inst:NR10_10_13_1, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_1 ;
+    :rationale "NR-10 §10.5.1 calls de-energization (chapter 10.13) the elimination of the electrical hazard." .
+
+inst:NR10_10_6_1 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR10_10_6_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_6_1" ;
+    :concernsNode inst:NR10_10_6_1, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Collective protection (chapter 10.6), the second level of NR-10's order." .
+
+inst:NR10_10_6_5 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR10_10_6_5 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_6_5" ;
+    :concernsNode inst:NR10_10_6_5, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Collective protection against arc (chapter 10.6)." .
+
+inst:NR10_10_6_6 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR10_10_6_6 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_6_6" ;
+    :concernsNode inst:NR10_10_6_6, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Collective protection for equipment in classified areas (chapter 10.6)." .
+
+inst:NR10_10_4_4 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR10_10_4_4 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_4_4" ;
+    :concernsNode inst:NR10_10_4_4, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Grounding-scheme design: a technical measure built into the installation." .
+
+inst:NR10_10_7_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_7_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_7_1" ;
+    :concernsNode inst:NR10_10_7_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Work procedures: chapter 10.7, NR-10's administrative level." .
+
+inst:NR10_10_7_3 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_7_3 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_7_3" ;
+    :concernsNode inst:NR10_10_7_3, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Risk analysis for electrical work: chapter 10.7." .
+
+inst:NR10_10_7_8 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_7_8 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_7_8" ;
+    :concernsNode inst:NR10_10_7_8, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Prohibition of metal adornments: chapter 10.7." .
+
+inst:NR10_10_7_11 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_7_11 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_7_11" ;
+    :concernsNode inst:NR10_10_7_11, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Inspection report and action plan: chapter 10.7." .
+
+inst:NR10_10_8_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_8_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_8_1" ;
+    :concernsNode inst:NR10_10_8_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Worker qualification (ISO 45001 A.8.1.2 d: training)." .
+
+inst:NR10_10_8_4 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_8_4 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_8_4" ;
+    :concernsNode inst:NR10_10_8_4, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Worker qualification and training." .
+
+inst:NR10_10_9_2 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_9_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_9_2" ;
+    :concernsNode inst:NR10_10_9_2, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Safety training." .
+
+inst:NR10_10_10_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR10_10_10_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_10_1" ;
+    :concernsNode inst:NR10_10_10_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Formal authorization of workers." .
+
+inst:NR10_10_11_1 :requiresMeasureAtLevel :PersonalProtectiveEquipmentLevel .
+inst:LevelOf_NR10_10_11_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR10_10_11_1" ;
+    :concernsNode inst:NR10_10_11_1, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR10_10_5_4 ;
+    :rationale "Individual protection: chapter 10.11, NR-10's last level." .
+
+inst:NR06_6_5_1_c :requiresMeasureAtLevel :PersonalProtectiveEquipmentLevel .
+inst:LevelOf_NR06_6_5_1_c a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR06_6_5_1_c" ;
+    :concernsNode inst:NR06_6_5_1_c, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Supply of PPE." .
+
+inst:NR06_6_5_2 :requiresMeasureAtLevel :PersonalProtectiveEquipmentLevel .
+inst:LevelOf_NR06_6_5_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR06_6_5_2" ;
+    :concernsNode inst:NR06_6_5_2, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Selection of PPE." .
+
+inst:NR06_6_6_1 :requiresMeasureAtLevel :PersonalProtectiveEquipmentLevel .
+inst:LevelOf_NR06_6_6_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR06_6_6_1" ;
+    :concernsNode inst:NR06_6_6_1, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Use and care of PPE by the worker." .
+
+inst:NR06_6_7_2 :requiresMeasureAtLevel :PersonalProtectiveEquipmentLevel .
+inst:LevelOf_NR06_6_7_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR06_6_7_2" ;
+    :concernsNode inst:NR06_6_7_2, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Information on PPE use (ISO 45001 A.8.1.2 e includes instructions for PPE use)." .
+
+inst:NR06_6_9_2 :requiresMeasureAtLevel :PersonalProtectiveEquipmentLevel .
+inst:LevelOf_NR06_6_9_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR06_6_9_2" ;
+    :concernsNode inst:NR06_6_9_2, :PersonalProtectiveEquipmentLevel ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Validity of the PPE's certificate of approval." .
+
+inst:NR12_12_3_2 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_3_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_3_2" ;
+    :concernsNode inst:NR12_12_3_2, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR12_12_1_8 ;
+    :rationale "Grounding of machine frames: a collective protection measure." .
+
+inst:NR12_12_5_9 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR12_12_5_9 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_5_9" ;
+    :concernsNode inst:NR12_12_5_9, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :supportedByConstraint inst:NR12_12_1_8 ;
+    :rationale "Fixed or interlocked guards on power transmission: collective protection (ISO A.8.1.2 c: machine guarding)." .
+
+inst:NR12_12_11_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_11_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_11_1" ;
+    :concernsNode inst:NR12_12_11_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Maintenance per the manufacturer's form and periodicity (ISO A.8.1.1 c: preventive maintenance)." .
+
+inst:NR12_12_11_3 :requiresMeasureAtLevel :Elimination .
+inst:LevelOf_NR12_12_11_3 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_11_3" ;
+    :concernsNode inst:NR12_12_11_3, :Elimination ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Maintenance with energy sources isolated and locked out removes the hazard during the work -- by analogy with NR-10 §10.5.1; no NR-12 clause says so." .
+
+inst:NR12_12_13_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_13_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_13_1" ;
+    :concernsNode inst:NR12_12_13_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Provision of instructions (a manual)." .
+
+inst:NR12_12_13_2 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_13_2 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_13_2" ;
+    :concernsNode inst:NR12_12_13_2, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Language and availability of the manual." .
+
+inst:NR12_12_16_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR12_12_16_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR12_12_16_1" ;
+    :concernsNode inst:NR12_12_16_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Qualified, trained workers." .
+
+inst:NR20_20_8_1 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR20_20_8_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR20_20_8_1" ;
+    :concernsNode inst:NR20_20_8_1, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Construction according to the design specification." .
+
+inst:NR20_20_10_1 :requiresMeasureAtLevel :AdministrativeControl .
+inst:LevelOf_NR20_20_10_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR20_20_10_1" ;
+    :concernsNode inst:NR20_20_10_1, :AdministrativeControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Documented inspection and maintenance plan." .
+
+inst:NR20_20_13_1 :requiresMeasureAtLevel :EngineeringControl .
+inst:LevelOf_NR20_20_13_1 a :MappingDecision ;
+    rdfs:label "ISO 45001 level of the measure required by NR20_20_13_1" ;
+    :concernsNode inst:NR20_20_13_1, :EngineeringControl ;
+    :hasOutcome :ClassifiedInVocabulary ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Electrical equipment in classified areas complying with NR-10 (collective protection)." .

@@ -1,0 +1,22 @@
+# Competency question: what kind of claim is every classified node?
+# Nodes with a citation and no explicit status are reported as
+# :CitedFact (the default rule in schema §12).
+
+PREFIX :     <http://safegraph.example.org/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?status (COUNT(DISTINCT ?node) AS ?n) (SAMPLE(?label) AS ?example)
+WHERE {
+  {
+    ?node :hasEpistemicStatus ?status .
+  } UNION {
+    ?node :levelOfRiskStatus ?status .
+  } UNION {
+    { ?node :sourceClause ?src } UNION { ?node :sourceManual ?src }
+    FILTER NOT EXISTS { ?node :hasEpistemicStatus ?any }
+    BIND(:CitedFact AS ?status)
+  }
+  OPTIONAL { ?node rdfs:label ?label }
+}
+GROUP BY ?status
+ORDER BY ?status

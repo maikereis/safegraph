@@ -1,0 +1,207 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix inst: <http://safegraph.example.org/instances#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# SafeGraph -- ABB Low Voltage Motors (Layer 3 instances)
+# Source: "Low voltage motors -- Installation, operation, maintenance
+# and safety manual" (3GZF500730-85 Rev H, ML 05-2022).
+#################################################################
+
+## --- Manufacturer & equipment ---
+
+inst:ABB a :Manufacturer ;
+    rdfs:label "ABB" .
+
+inst:ABB_LV_IEC132_Motor a :Motor ;
+    rdfs:label "ABB Low Voltage Motor, IEC frame 132" ;
+    :manufacturedBy inst:ABB ;
+    :modelDesignation "Low voltage motor line, IEC frame 132, permanently greased bearing (1Z/2Z/2RS or equivalent)" ;
+    :sourceManual "ABB Low Voltage Motors IOM & Safety Manual (3GZF500730-85 Rev H, ML 05-2022), Table 7.1" .
+
+## --- Components ---
+
+inst:ABB_IEC132_Bearing a :MotorBearing ;
+    rdfs:label "Permanently greased bearing (1Z/2Z/2RS type)" ;
+    :sourceManual "ABB manual §7.2.1" .
+
+inst:ABB_TerminalBox a :TerminalBox ;
+    rdfs:label "Terminal box" ;
+    :sourceManual "ABB manual §2, §7 (Maintenance)" .
+
+inst:ABB_Coupling a :MotorCoupling ;
+    rdfs:label "Motor coupling half / pulley" ;
+    :sourceManual "ABB manual §4.5, §4.6" .
+
+inst:ABB_Shaft a :MotorShaft ;
+    rdfs:label "Motor shaft" ;
+    :sourceManual "ABB manual §4.6" .
+
+inst:ABB_LV_IEC132_Motor :hasComponent inst:ABB_IEC132_Bearing, inst:ABB_TerminalBox, inst:ABB_Coupling, inst:ABB_Shaft .
+
+## --- Controls & Maintenance Procedures ---
+
+inst:ABB_DoNotOpenTerminalBoxWhileEnergized a :Control ;
+    rdfs:label "Do not open terminal box while energized" ;
+    :description "Do not open terminal boxes while energized." ;
+    :describesEquipment inst:ABB_LV_IEC132_Motor ;
+    :appliesToComponent inst:ABB_TerminalBox ;
+    :sourceManual "ABB manual §2 Safety considerations" ;
+    rdfs:seeAlso <http://safegraph.example.org/instances#NR10_10_13_1>, <http://safegraph.example.org/instances#WEG_DeenergizeAndStopBeforeService> ;
+    rdfs:comment "Second independent source for the same obligation as NR-10 §10.13.1 and WEG's own §3 warning -- three sources (one regulation, two manufacturers) now converge on the same control." .
+
+inst:ABB_CouplingFittingGuidance a :Control ;
+    rdfs:label "Coupling/pulley fitting guidance" ;
+    :description "Coupling halves and pulleys must be fitted on the shaft using suitable equipment and tools which do not damage the bearings and seals. Never fit a coupling half or pulley by hammering, or remove it by using a lever pressed against the body of the motor." ;
+    :appliesToComponent inst:ABB_Coupling ;
+    :sourceManual "ABB manual §4.5" .
+
+inst:ABB_AlignmentProcedure a :MaintenanceProcedure ;
+    rdfs:label "Mount and align motor to driven machine" ;
+    :stepText "Mount the motor on the foundation using appropriate bolts or studs, with shim plates between the foundation and the feet. Align the motor using appropriate methods; if applicable, drill locating holes and fix locating pins. Check that coupling-half clearance is less than 0.05 mm, and that the two diametrically-opposed gap measurements differ by less than 0.05 mm. Re-check the alignment after final tightening of the bolts or studs." ;
+    :appliesToComponent inst:ABB_Coupling, inst:ABB_Shaft ;
+    :describesActivity :InstallationActivity ;
+    :sourceManual "ABB manual §4.6 Mounting and alignment of the motor" ;
+    rdfs:seeAlso <http://safegraph.example.org/instances#WEG_CouplingAlignmentProcedure>, <http://safegraph.example.org/instances#NR12_12_5_9> ;
+    rdfs:comment "Directly comparable to WEG's leveling/alignment procedure: same activity, same targeted component, DIFFERENT numeric tolerance (ABB: 0.05 mm coupling-half clearance; WEG: 0.1 mm leveling deviation). These are not the same measurement (clearance vs. leveling deviation) and should not be treated as conflicting values for the same quantity -- flagged for a domain reviewer rather than silently reconciled." .
+
+inst:ABB_LubricationLife_IEC132_4to8pole_40C a :MaintenanceProcedure ;
+    rdfs:label "Lubrication life (duty hours) -- permanently greased bearing, IEC 132, 4-8 poles, 40°C ambient" ;
+    :stepText "For permanently greased bearings (1Z, 2Z, 2RS or equivalent) on IEC frame 132, 4-8 pole motors at 40°C ambient, adequate lubrication life per the L1 principle (99% of motors reach this life) is 77,000 duty hours; at 25°C ambient, 100,000 duty hours. Data valid up to 60 Hz." ;
+    :lubricationLifeHours 77000 ;
+    :appliesToComponent inst:ABB_IEC132_Bearing ;
+    :sourceManual "ABB manual §7.2.1, Table 7.1" ;
+    :verificationMethod :VisualInspectionOfRenderedPage ;
+    :implementsRequirementOf inst:NR12_12_11_1 ;
+    rdfs:seeAlso inst:NR12_12_11_1 ;   # materialized superproperty of :implementsRequirementOf, for the current retrieval code
+    rdfs:comment "NOT directly comparable to WEG's 25,000-hour figure for IEC frame 132 (weg-pilot-instances.ttl): that number is for a regreasable ball bearing (6308), this one is for a permanently sealed bearing (1Z/2Z/2RS). Same frame size, different bearing/lubrication system -- citing both against 'frame 132' without noting the bearing type would be a genuine grounding error, not a manufacturer discrepancy. Flagged explicitly rather than silently reconciled or dropped." .
+
+## --- FMEA: shared failure mode, two independent manufacturer sources ---
+##   cause  (one per manufacturer): belt tensioned beyond the stated limit
+##   mode   (shared):               excessive radial load on bearings and shaft
+##   effect (shared):               bearing damage; shaft damage or breakage
+## Merge recorded in inst:Decision_Merge_BeltDriveRadialOverload.
+
+inst:BeltDrive_ExcessiveRadialLoad_FailureMode a :FailureMode ;
+    rdfs:label "Excessive radial load on bearings and shaft (belt drive)" ;
+    :description "The belt pulls on the shaft end with more radial force than the bearings and shaft are rated for." ;
+    :occursIn inst:ABB_IEC132_Bearing, inst:ABB_Shaft,
+              <http://safegraph.example.org/instances#WEG_W22_Bearing_6308>, <http://safegraph.example.org/instances#WEG_W22_Shaft> ;
+    :sourceManual "WEG IOM Manual §6.4.3; ABB manual §4.7" ;
+    rdfs:comment "Shared node: two unrelated manuals describe the same mechanism on the same component types (excessive belt tension), with distinct, manufacturer-specific FailureCause nodes pointing to it." .
+
+inst:BeltCoupling_BearingAndShaftDamage_FailureEffect a :FailureEffect ;
+    rdfs:label "Bearing damage and shaft breakage/damage" ;
+    :description "Damaged bearings, and damage to or breakage of the motor shaft." ;
+    :sourceManual "WEG IOM Manual §6.4.3; ABB manual §4.7" .
+
+inst:WEG_FailureCause_ExcessiveBeltTension a :FailureCause ;
+    rdfs:label "Belt tension exceeds recommended value (WEG)" ;
+    :description "In a pulley-and-belt coupling, the belt is tensioned above the value WEG recommends; WEG warns this damages the bearings and can lead to accidents such as the motor shaft breaking." ;
+    :sourceManual "WEG IOM Manual §6.4.3 Pulley and Belt Coupling" ;
+    :givesRiseToEvent inst:BeltDrive_ExcessiveRadialLoad_FailureMode .
+
+inst:ABB_FailureCause_ExcessiveBeltTension a :FailureCause ;
+    rdfs:label "Belt tightened beyond maximum radial bearing loading (ABB)" ;
+    :description "The belt is tightened beyond the maximum belt forces (radial bearing loading) given in the product catalog; ABB warns this damages the bearings and can damage the shaft." ;
+    :sourceManual "ABB manual §4.7 Radial forces and belt drives" ;
+    :givesRiseToEvent inst:BeltDrive_ExcessiveRadialLoad_FailureMode .
+
+inst:BeltDrive_ExcessiveRadialLoad_FailureMode :hasConsequence inst:BeltCoupling_BearingAndShaftDamage_FailureEffect .
+
+inst:WEG_Risk_BeltOverTension a :Risk ;
+    rdfs:label "Risk: bearing/shaft damage from belt over-tension (WEG source)" ;
+    :appliesTo <http://safegraph.example.org/instances#WEG_W22_IEC132_Motor> ;
+    :hasRiskSource inst:WEG_FailureCause_ExcessiveBeltTension ;
+    :levelOfRiskStatus :WithheldJudgment ;
+    :withheldReason "The manual gives no consequence or likelihood rating; assigning a level of risk requires a safety engineer." ;
+    rdfs:comment "No :isTreatedBy: no belt-tensioning procedure has been extracted from either manual yet, and one is not invented here." .
+
+inst:ABB_Risk_BeltOverTension a :Risk ;
+    rdfs:label "Risk: bearing/shaft damage from belt over-tension (ABB source)" ;
+    :appliesTo inst:ABB_LV_IEC132_Motor ;
+    :hasRiskSource inst:ABB_FailureCause_ExcessiveBeltTension ;
+    :levelOfRiskStatus :WithheldJudgment ;
+    :withheldReason "The manual gives no consequence or likelihood rating; assigning a level of risk requires a safety engineer." ;
+    rdfs:comment "No :isTreatedBy: no belt-tensioning procedure has been extracted from either manual yet, and one is not invented here." .
+
+inst:CrossManufacturer_PilotFMEA a :FMEA ;
+    rdfs:label "Cross-manufacturer pilot FMEA -- belt-driven coupling" ;
+    :identifiesRisk inst:WEG_Risk_BeltOverTension, inst:ABB_Risk_BeltOverTension ;
+    rdfs:comment "Two Risk individuals, from two manufacturers, converge on one shared FailureMode node." .
+
+## --- Cross-manufacturer hazard convergence (terminal box residual voltage) ---
+
+inst:ABB_ResidualVoltageHazard a :Hazard ;
+    rdfs:label "Voltage present at standstill inside terminal box (heating elements / winding heater)" ;
+    :description "Voltage may be connected at standstill inside the terminal box for heating elements or direct winding heating." ;
+    :describesEquipment inst:ABB_LV_IEC132_Motor ;
+    :appliesToComponent inst:ABB_TerminalBox ;
+    :sourceManual "ABB manual §7 Maintenance (opening WARNING)" ;
+    rdfs:seeAlso <http://safegraph.example.org/instances#WEG_ResidualVoltageHazard> ;
+    rdfs:comment "Second independent source for the exact same non-obvious hazard WEG's manual flags (weg-pilot-instances.ttl: WEG_ResidualVoltageHazard) -- residual/standby voltage for heating elements, not covered explicitly by NR-10's generic de-energization sequence. Two unrelated manufacturers naming the same gap independently is stronger evidence this deserves a formal regulatory cross-reference than either source alone would be." .
+
+## --- Entity-resolution decisions (cross-manufacturer judgments) ---
+
+inst:Decision_Merge_BeltDriveRadialOverload a :EntityResolutionDecision ;
+    rdfs:label "Merge: WEG and ABB belt over-tension warnings share one failure mode and effect" ;
+    :concernsNode inst:WEG_FailureCause_ExcessiveBeltTension, inst:ABB_FailureCause_ExcessiveBeltTension,
+                  inst:BeltDrive_ExcessiveRadialLoad_FailureMode, inst:BeltCoupling_BearingAndShaftDamage_FailureEffect ;
+    :hasOutcome :MergedIntoSharedNode ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "WEG §6.4.3 and ABB §4.7 describe the same mechanism (belt over-tension overloading bearings and shaft) and the same effect in near-identical terms; the causes are kept separate because the two manuals state the limit differently (recommended tension vs. catalog radial-load limit)." .
+
+inst:Decision_Link_TerminalBoxResidualVoltage a :EntityResolutionDecision ;
+    rdfs:label "Correspondence: WEG and ABB terminal-box residual-voltage hazards" ;
+    :concernsNode inst:ABB_ResidualVoltageHazard, <http://safegraph.example.org/instances#WEG_ResidualVoltageHazard> ;
+    :hasOutcome :LinkedAsCorresponding ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Both manuals warn that voltage for heating elements / winding heating can be present in the terminal box at standstill. Kept as two nodes, not merged: WEG's warning also covers capacitor charge and voltage from rotor movement in some product lines, which ABB's does not." .
+
+inst:Decision_Link_DeenergizeBeforeService a :EntityResolutionDecision ;
+    rdfs:label "Correspondence: ABB 'do not open terminal box while energized' and WEG 'de-energize before service'" ;
+    :concernsNode inst:ABB_DoNotOpenTerminalBoxWhileEnergized, <http://safegraph.example.org/instances#WEG_DeenergizeAndStopBeforeService> ;
+    :hasOutcome :LinkedAsCorresponding ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Both express the obligation to work only on a de-energized motor; ABB's is scoped to the terminal box, WEG's to any installation or maintenance." .
+
+inst:Decision_Link_AlignmentProcedures a :EntityResolutionDecision ;
+    rdfs:label "Correspondence: ABB mounting/alignment and WEG leveling/alignment procedures" ;
+    :concernsNode inst:ABB_AlignmentProcedure, <http://safegraph.example.org/instances#WEG_CouplingAlignmentProcedure> ;
+    :hasOutcome :LinkedAsCorresponding ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Same activity on the same components. Their numeric tolerances measure different quantities (ABB 0.05 mm coupling-half clearance; WEG 0.1 mm leveling deviation) and must not be reconciled as conflicting values." .
+
+## --- Cross-layer mapping decisions ---
+
+inst:Mapping_ABB_DoNotOpen_NR10_10_13_1 a :MappingDecision ;
+    rdfs:label "ABB 'do not open terminal box while energized' <-> NR-10 §10.13.1 de-energization sequence" ;
+    :concernsNode inst:ABB_DoNotOpenTerminalBoxWhileEnergized, <http://safegraph.example.org/instances#NR10_10_13_1> ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Both require de-energization before the terminal box is opened; the NR specifies the full sequence." .
+
+inst:Mapping_ABB_Alignment_NR12_12_5_9 a :MappingDecision ;
+    rdfs:label "ABB mounting/alignment procedure <-> NR-12 §12.5.9 power-transmission guarding" ;
+    :concernsNode inst:ABB_AlignmentProcedure, <http://safegraph.example.org/instances#NR12_12_5_9> ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Both concern the coupling, from different angles (alignment vs. guarding); linked so installation queries surface both." .
+
+inst:Mapping_ABB_LubricationLife_NR12_12_11_1 a :MappingDecision ;
+    rdfs:label "ABB sealed-bearing lubrication life <-> NR-12 §12.11.1 maintain per manufacturer periodicity" ;
+    :concernsNode inst:ABB_LubricationLife_IEC132_4to8pole_40C, <http://safegraph.example.org/instances#NR12_12_11_1> ;
+    :hasOutcome :LinkedAcrossLayers ;
+    :hasEpistemicStatus :PendingAuthorization ;
+    :rationale "Table 7.1 is the manufacturer-stated figure governing maintenance of this bearing. The bearing is never regreased; whether the figure is meant as a bearing-replacement periodicity should be confirmed against §7.2.1 by a reviewer before this link is authorized." .
+
+## --- Extent of extraction from this manual ---
+
+inst:Coverage_ABB_LV_Manual a :CoverageGapRecord ;
+    rdfs:label "ABB LV motors manual: pilot extraction only" ;
+    :concernsSource "ABB Low Voltage Motors IOM & Safety Manual (3GZF500730-85 Rev H, ML 05-2022)" ;
+    :hasEpistemicStatus :KnownCoverageGap ;
+    :description "Only the sections cited in this file were extracted, for one motor (IEC frame 132, permanently greased bearing) and four components (bearing, terminal box, coupling, shaft). Frame, stator, rotor, windings and cooling fan have no instances; regreasable-bearing data and other rows of Table 7.1 were not extracted." .

@@ -1,0 +1,1089 @@
+@prefix : <http://safegraph.example.org/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+#################################################################
+# SafeGraph Risk-Methodology Ontology
+#   - ISO Guide 73:2009  (term definitions)
+#   - ISO 31000:2018     (framework §5 and process §6 structure)
+#   - IEC 31010:2019     (FMEA/FMECA only, §9)
+#   - NR-06/10/12/20     (constraint schema, §10; instances in nr-pilot-constraints.ttl)
+#   - Motor equipment    (manufacturer-agnostic schema, §11)
+#   - Epistemic status   (§12)
+#   - ISO 45001:2018     (OH&S management, §13: terms, hazard identification
+#                         factors, hierarchy of controls, incidents and
+#                         corrective action; classification of the pilot's
+#                         controls in iso45001-classification.ttl)
+#   - Prevention hierarchies (§14: the priority orders of NR-01, NR-10,
+#                         NR-12, NR-15 and NR-35, aligned level by level
+#                         with ISO 45001 §8.1.2)
+#
+# Required-property rules are SHACL shapes in safegraph-shapes.ttl.
+#################################################################
+
+<http://safegraph.example.org/ontology> a owl:Ontology ;
+    rdfs:label "SafeGraph Risk-Methodology Ontology" ;
+    rdfs:comment "Layer 2 ontology: classes and relations for risk-aware, context-grounded equipment maintenance instructions. Formalizes ISO Guide 73:2009 vocabulary using the ISO 31000:2018 process/framework structure, and the occupational health and safety concepts of ISO 45001:2018 that bear on equipment maintenance." ;
+    owl:versionInfo "0.5 - NR prevention hierarchies aligned with ISO 45001 §8.1.2; 13 NRs reviewed (2026-10-04)" .
+
+#################################################################
+## 1. CORE RISK CONCEPT
+#################################################################
+
+:Risk a owl:Class ;
+    rdfs:label "Risk" ;
+    rdfs:comment "An effect that uncertainty has on the achievement of one or more objectives; can be positive or negative." ;
+    skos:note "Guide 73 §1.1 / ISO 31000 §3.1" .
+
+:Objective a owl:Class ;
+    rdfs:label "Objective" ;
+    rdfs:comment "A goal an organization or activity is trying to achieve; risk is always defined relative to one." ;
+    skos:note "Guide 73 §1.1 Note 2" .
+
+:RiskSource a owl:Class ;
+    rdfs:label "Risk Source" ;
+    rdfs:comment "Anything, alone or combined, with the intrinsic potential to give rise to risk." ;
+    skos:note "Guide 73 §3.5.1.2" .
+
+:Hazard a owl:Class ;
+    rdfs:subClassOf :RiskSource ;
+    rdfs:label "Hazard" ;
+    rdfs:comment "A source of potential harm; a safety-specific specialization of risk source." ;
+    skos:note "Guide 73 §3.5.1.4" .
+
+:Event a owl:Class ;
+    rdfs:label "Event" ;
+    rdfs:comment "An occurrence or change of a particular set of circumstances; can have several causes and consequences." ;
+    skos:note "Guide 73 §3.5.1.3" .
+
+:Consequence a owl:Class ;
+    rdfs:label "Consequence" ;
+    rdfs:comment "An outcome of an event that affects an objective; can be positive or negative, certain or uncertain." ;
+    skos:note "Guide 73 §3.6.1.3" .
+
+:Likelihood a owl:Class ;
+    rdfs:label "Likelihood" ;
+    rdfs:comment "The chance of something happening, expressed qualitatively or quantitatively." ;
+    skos:note "Guide 73 §3.6.1.1" .
+
+:Probability a owl:Class ;
+    rdfs:subClassOf :Likelihood ;
+    rdfs:label "Probability" ;
+    rdfs:comment "A numeric measure of chance between 0 (impossible) and 1 (certain)." ;
+    skos:note "Guide 73 §3.6.1.4" .
+
+:Frequency a owl:Class ;
+    rdfs:subClassOf :Likelihood ;
+    rdfs:label "Frequency" ;
+    rdfs:comment "The count of events or outcomes per defined unit of time." ;
+    skos:note "Guide 73 §3.6.1.5" .
+
+:Exposure a owl:Class ;
+    rdfs:label "Exposure" ;
+    rdfs:comment "The extent to which an organization or stakeholder is subject to a given event." ;
+    skos:note "Guide 73 §3.6.1.2" .
+
+:Vulnerability a owl:Class ;
+    rdfs:label "Vulnerability" ;
+    rdfs:comment "An intrinsic property making something susceptible to a risk source." ;
+    skos:note "Guide 73 §3.6.1.6" .
+
+:LevelOfRisk a owl:Class ;
+    rdfs:label "Level of Risk" ;
+    rdfs:comment "The magnitude of a risk, expressed as a combination of consequence and likelihood." ;
+    skos:note "Guide 73 §3.6.1.8" .
+
+:RiskDescription a owl:Class ;
+    rdfs:label "Risk Description" ;
+    rdfs:comment "A structured statement of a risk, normally combining source, event, cause and consequence." ;
+    skos:note "Guide 73 §3.5.1.1" .
+
+:RiskOwner a owl:Class ;
+    rdfs:label "Risk Owner" ;
+    rdfs:comment "The person or entity accountable and authorized to manage a given risk." ;
+    skos:note "Guide 73 §3.5.1.5" .
+
+#################################################################
+## 2. STAKEHOLDERS & PERCEPTION
+#################################################################
+
+:Stakeholder a owl:Class ;
+    rdfs:label "Stakeholder" ;
+    rdfs:comment "A person or organization that can affect, be affected by, or believes it is affected by a decision or activity." ;
+    skos:note "Guide 73 §3.2.1.1" .
+
+:RiskPerception a owl:Class ;
+    rdfs:label "Risk Perception" ;
+    rdfs:comment "A stakeholder's own view of a risk, shaped by their needs, knowledge and values." ;
+    skos:note "Guide 73 §3.2.1.2" .
+
+:CommunicationAndConsultation a owl:Class ;
+    rdfs:label "Communication and Consultation" ;
+    rdfs:comment "The ongoing dialogue an organization runs with stakeholders about how risk is being managed." ;
+    skos:note "Guide 73 §3.2.1 / ISO 31000 §6.2" .
+
+#################################################################
+## 3. CONTEXT & CRITERIA
+#################################################################
+
+:Context a owl:Class ;
+    rdfs:label "Context" ;
+    rdfs:comment "The environment, external or internal, in which an organization pursues its objectives." ;
+    skos:note "Guide 73 §3.3.1" .
+
+:ExternalContext a owl:Class ;
+    rdfs:subClassOf :Context ;
+    rdfs:label "External Context" ;
+    rdfs:comment "The outward-facing environment: regulatory, legal, economic, social and competitive factors." ;
+    skos:note "Guide 73 §3.3.1.1" .
+
+:InternalContext a owl:Class ;
+    rdfs:subClassOf :Context ;
+    rdfs:label "Internal Context" ;
+    rdfs:comment "The organization's own governance, culture, capabilities, and information systems." ;
+    skos:note "Guide 73 §3.3.1.2" .
+
+:RiskCriteria a owl:Class ;
+    rdfs:label "Risk Criteria" ;
+    rdfs:comment "The terms of reference against which the significance of a risk is judged." ;
+    skos:note "Guide 73 §3.3.1.3 / ISO 31000 §6.3.4" .
+
+#################################################################
+## 4. RISK ASSESSMENT (identification / analysis / evaluation)
+#################################################################
+
+:RiskAssessment a owl:Class ;
+    rdfs:label "Risk Assessment" ;
+    rdfs:comment "The overall activity combining risk identification, analysis and evaluation." ;
+    skos:note "Guide 73 §3.4.1 / ISO 31000 §6.4" .
+
+:RiskIdentification a owl:Class ;
+    rdfs:subClassOf :RiskAssessment ;
+    rdfs:label "Risk Identification" ;
+    rdfs:comment "Finding, recognizing and describing risks that could affect objectives." ;
+    skos:note "Guide 73 §3.5.1 / ISO 31000 §6.4.2" .
+
+:RiskAnalysis a owl:Class ;
+    rdfs:subClassOf :RiskAssessment ;
+    rdfs:label "Risk Analysis" ;
+    rdfs:comment "Working out the nature and level of a risk from its sources, events, consequences and likelihoods." ;
+    skos:note "Guide 73 §3.6.1 / ISO 31000 §6.4.3" .
+
+:RiskEvaluation a owl:Class ;
+    rdfs:subClassOf :RiskAssessment ;
+    rdfs:label "Risk Evaluation" ;
+    rdfs:comment "Comparing analysis results against risk criteria to decide whether a risk is acceptable." ;
+    skos:note "Guide 73 §3.7.1 / ISO 31000 §6.4.4" .
+
+## :RiskMatrix is declared in §9.
+
+:RiskAttitude a owl:Class ;
+    rdfs:label "Risk Attitude" ;
+    rdfs:comment "An organization's general stance toward pursuing, retaining, taking or avoiding risk." ;
+    skos:note "Guide 73 §3.7.1.1" .
+
+:RiskAppetite a owl:Class ;
+    rdfs:label "Risk Appetite" ;
+    rdfs:comment "The amount and type of risk an organization is willing to pursue or retain." ;
+    skos:note "Guide 73 §3.7.1.2" .
+
+:RiskTolerance a owl:Class ;
+    rdfs:label "Risk Tolerance" ;
+    rdfs:comment "An organization's or stakeholder's willingness to bear a risk after treatment." ;
+    skos:note "Guide 73 §3.7.1.3" .
+
+:RiskAversion a owl:Class ;
+    rdfs:subClassOf :RiskAttitude ;
+    rdfs:label "Risk Aversion" ;
+    rdfs:comment "An attitude of turning away from risk." ;
+    skos:note "Guide 73 §3.7.1.4" .
+
+:RiskAggregation a owl:Class ;
+    rdfs:label "Risk Aggregation" ;
+    rdfs:comment "Combining several risks into one to build a fuller picture of overall exposure." ;
+    skos:note "Guide 73 §3.7.1.5" .
+
+:RiskAcceptance a owl:Class ;
+    rdfs:label "Risk Acceptance" ;
+    rdfs:comment "An informed decision to take on a particular risk, with or without treatment." ;
+    skos:note "Guide 73 §3.7.1.6" .
+
+#################################################################
+## 5. RISK TREATMENT
+#################################################################
+
+:RiskTreatment a owl:Class ;
+    rdfs:label "Risk Treatment" ;
+    rdfs:comment "The process of selecting and applying measures to modify a risk." ;
+    skos:note "Guide 73 §3.8.1 / ISO 31000 §6.5" .
+
+:Control a owl:Class ;
+    rdfs:label "Control" ;
+    rdfs:comment "A measure -- process, policy, device or practice -- that modifies risk." ;
+    skos:note "Guide 73 §3.8.1.1" .
+
+:RiskAvoidance a owl:Class ;
+    rdfs:subClassOf :RiskTreatment ;
+    rdfs:label "Risk Avoidance" ;
+    rdfs:comment "Deciding not to start, or to withdraw from, an activity in order to sidestep a risk." ;
+    skos:note "Guide 73 §3.8.1.2" .
+
+:RiskSharing a owl:Class ;
+    rdfs:subClassOf :RiskTreatment ;
+    rdfs:label "Risk Sharing" ;
+    rdfs:comment "Distributing a risk to another party by agreement, e.g. contract or insurance." ;
+    skos:note "Guide 73 §3.8.1.3" .
+
+:RiskFinancing a owl:Class ;
+    rdfs:subClassOf :RiskSharing ;
+    rdfs:label "Risk Financing" ;
+    rdfs:comment "Arranging funds in advance to cover a risk's financial consequences if it occurs." ;
+    skos:note "Guide 73 §3.8.1.4" .
+
+:RiskRetention a owl:Class ;
+    rdfs:subClassOf :RiskTreatment ;
+    rdfs:label "Risk Retention" ;
+    rdfs:comment "Accepting the potential gain or loss from a risk rather than treating it further." ;
+    skos:note "Guide 73 §3.8.1.5" .
+
+:ResidualRisk a owl:Class ;
+    rdfs:subClassOf :Risk ;
+    rdfs:label "Residual Risk" ;
+    rdfs:comment "Whatever risk is left over once treatment has been applied." ;
+    skos:note "Guide 73 §3.8.1.6" .
+
+:Resilience a owl:Class ;
+    rdfs:label "Resilience" ;
+    rdfs:comment "An organization's capacity to adapt within a complex, changing environment." ;
+    skos:note "Guide 73 §3.8.1.7" .
+
+#################################################################
+## 6. MONITORING, REVIEW & REPORTING
+#################################################################
+
+:Monitoring a owl:Class ;
+    rdfs:label "Monitoring" ;
+    rdfs:comment "Ongoing checking to spot change against an expected performance level." ;
+    skos:note "Guide 73 §3.8.2.1 / ISO 31000 §6.6" .
+
+:Review a owl:Class ;
+    rdfs:label "Review" ;
+    rdfs:comment "A point-in-time check of whether something remains suitable, adequate and effective." ;
+    skos:note "Guide 73 §3.8.2.2 / ISO 31000 §6.6" .
+
+:RiskReporting a owl:Class ;
+    rdfs:label "Risk Reporting" ;
+    rdfs:comment "Communication intended to inform stakeholders about the current state of a risk." ;
+    skos:note "Guide 73 §3.8.2.3 / ISO 31000 §6.7" .
+
+:RiskRegister a owl:Class ;
+    rdfs:label "Risk Register" ;
+    rdfs:comment "A recorded log of information about the risks that have been identified." ;
+    skos:note "Guide 73 §3.8.2.4" .
+
+:RiskProfile a owl:Class ;
+    rdfs:label "Risk Profile" ;
+    rdfs:comment "A description of a defined set of risks, e.g. for a whole organization or one activity." ;
+    skos:note "Guide 73 §3.8.2.5" .
+
+:RiskManagementAudit a owl:Class ;
+    rdfs:label "Risk Management Audit" ;
+    rdfs:comment "An independent, evidence-based check of how adequate and effective the framework is." ;
+    skos:note "Guide 73 §3.8.2.6" .
+
+#################################################################
+## 7. FRAMEWORK & PROCESS (organizational scaffolding, ISO 31000 §5-6)
+#################################################################
+
+:RiskManagement a owl:Class ;
+    rdfs:label "Risk Management" ;
+    rdfs:comment "The coordinated activities an organization runs to direct and control itself with regard to risk." ;
+    skos:note "Guide 73 §2.1" .
+
+:RiskManagementFramework a owl:Class ;
+    rdfs:label "Risk Management Framework" ;
+    rdfs:comment "The organizational foundations -- policy, mandate, resourcing -- that support running risk management." ;
+    skos:note "Guide 73 §2.1.1 / ISO 31000 §5" .
+
+:RiskManagementPolicy a owl:Class ;
+    rdfs:label "Risk Management Policy" ;
+    rdfs:comment "A statement of an organization's overall intentions and direction on risk management." ;
+    skos:note "Guide 73 §2.1.2" .
+
+:RiskManagementPlan a owl:Class ;
+    rdfs:label "Risk Management Plan" ;
+    rdfs:comment "A scheme specifying the approach, components and resources for managing a given risk area." ;
+    skos:note "Guide 73 §2.1.3" .
+
+:RiskManagementProcess a owl:Class ;
+    rdfs:label "Risk Management Process" ;
+    rdfs:comment "The systematic sequence of communicating, scoping, assessing, treating and reviewing risk." ;
+    skos:note "Guide 73 §3.1 / ISO 31000 §6.1" .
+
+# Framework sub-stages (ISO 31000 clause 5) -- kept as a controlled
+# vocabulary of stage instances rather than classes, since they are
+# process phases, not things instances get typed as.
+:FrameworkStage a owl:Class ;
+    rdfs:label "Framework Stage" ;
+    rdfs:comment "One of the recurring stages an organization cycles through to embed risk management." ;
+    skos:note "ISO 31000 §5, Figure 3" .
+
+:LeadershipAndCommitment a :FrameworkStage ; rdfs:label "Leadership and Commitment" ; skos:note "ISO 31000 §5.2" .
+:Integration              a :FrameworkStage ; rdfs:label "Integration" ; skos:note "ISO 31000 §5.3" .
+:Design                   a :FrameworkStage ; rdfs:label "Design" ; skos:note "ISO 31000 §5.4" .
+:Implementation           a :FrameworkStage ; rdfs:label "Implementation" ; skos:note "ISO 31000 §5.5" .
+:FrameworkEvaluation      a :FrameworkStage ; rdfs:label "Evaluation" ; skos:note "ISO 31000 §5.6" .
+:Improvement              a :FrameworkStage ; rdfs:label "Improvement" ; skos:note "ISO 31000 §5.7" .
+
+# Principles (ISO 31000 clause 4) as a controlled vocabulary too.
+:Principle a owl:Class ;
+    rdfs:label "Risk Management Principle" ;
+    rdfs:comment "One of the eight characteristics effective risk management should exhibit." ;
+    skos:note "ISO 31000 §4, Figure 2" .
+
+:PrincipleIntegrated             a :Principle ; rdfs:label "Integrated" .
+:PrincipleStructuredComprehensive a :Principle ; rdfs:label "Structured and Comprehensive" .
+:PrincipleCustomized             a :Principle ; rdfs:label "Customized" .
+:PrincipleInclusive              a :Principle ; rdfs:label "Inclusive" .
+:PrincipleDynamic                a :Principle ; rdfs:label "Dynamic" .
+:PrincipleBestAvailableInfo      a :Principle ; rdfs:label "Best Available Information" .
+:PrincipleHumanCulturalFactors   a :Principle ; rdfs:label "Human and Cultural Factors" .
+:PrincipleContinualImprovement   a :Principle ; rdfs:label "Continual Improvement" .
+
+#################################################################
+## 8. OBJECT PROPERTIES (relations)
+#################################################################
+
+:hasRiskSource a owl:ObjectProperty ; rdfs:domain :Risk ; rdfs:range :RiskSource ;
+    rdfs:label "has risk source" .
+
+:givesRiseToEvent a owl:ObjectProperty ; rdfs:domain :RiskSource ; rdfs:range :Event ;
+    rdfs:label "gives rise to event" .
+
+:hasConsequence a owl:ObjectProperty ; rdfs:domain :Event ; rdfs:range :Consequence ;
+    rdfs:label "has consequence" .
+
+:hasLikelihood a owl:ObjectProperty ; rdfs:domain :Event ; rdfs:range :Likelihood ;
+    rdfs:label "has likelihood" .
+
+:affectsObjective a owl:ObjectProperty ; rdfs:domain :Risk ; rdfs:range :Objective ;
+    rdfs:label "affects objective" .
+
+:hasLevelOfRisk a owl:ObjectProperty ; rdfs:domain :Risk ; rdfs:range :LevelOfRisk ;
+    rdfs:label "has level of risk" .
+
+:computedVia a owl:ObjectProperty ; rdfs:domain :LevelOfRisk ; rdfs:range :CriticalityScoringMethod ;
+    rdfs:label "computed via" ;
+    rdfs:comment "Links a level-of-risk value to the specific scoring-method instance that produced it (currently always a :RiskMatrix)." .
+
+:hasRiskOwner a owl:ObjectProperty ; rdfs:domain :Risk ; rdfs:range :RiskOwner ;
+    rdfs:label "has risk owner" .
+
+:evaluatedAgainst a owl:ObjectProperty ; rdfs:domain :Risk ; rdfs:range :RiskCriteria ;
+    rdfs:label "evaluated against" .
+
+:establishedIn a owl:ObjectProperty ; rdfs:domain :RiskCriteria ; rdfs:range :Context ;
+    rdfs:label "established in" .
+
+:isTreatedBy a owl:ObjectProperty ; rdfs:domain :Risk ; rdfs:range :RiskTreatment ;
+    rdfs:label "is treated by" .
+
+:appliesControl a owl:ObjectProperty ; rdfs:domain :RiskTreatment ; rdfs:range :Control ;
+    rdfs:label "applies control" .
+
+:resultsInResidualRisk a owl:ObjectProperty ; rdfs:domain :RiskTreatment ; rdfs:range :ResidualRisk ;
+    rdfs:label "results in residual risk" .
+
+:perceivedBy a owl:ObjectProperty ; rdfs:domain :RiskPerception ; rdfs:range :Stakeholder ;
+    rdfs:label "perceived by" .
+
+:hasPerceptionOf a owl:ObjectProperty ; rdfs:domain :RiskPerception ; rdfs:range :Risk ;
+    rdfs:label "has perception of" .
+
+:partOfAssessment a owl:ObjectProperty ;
+    rdfs:domain :RiskAssessment ;   # common superclass of identification/analysis/evaluation
+    rdfs:range :RiskAssessment ;
+    rdfs:label "part of assessment" .
+
+:partOfProcess a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :RiskAssessment :RiskTreatment :CommunicationAndConsultation :Monitoring :Review ) ] ;
+    rdfs:range :RiskManagementProcess ;
+    rdfs:label "part of process" .
+
+:governedByFramework a owl:ObjectProperty ; rdfs:domain :RiskManagementProcess ; rdfs:range :RiskManagementFramework ;
+    rdfs:label "governed by framework" .
+
+# --- Layer-crossing hooks ---
+
+:isConstrainedBy a owl:ObjectProperty ;
+    rdfs:domain :Control ;
+    rdfs:range :RegulatoryConstraint ;
+    rdfs:label "is constrained by" ;
+    rdfs:comment "Links a control back to the NR clause that mandates it. Declared but NOT used by the pilot data: the pilot links the two layers in the other direction (:requiresControl from a constraint to a placeholder control) and via :implementsRequirementOf (§11) from a manufacturer procedure to a constraint." .
+
+:appliesTo a owl:ObjectProperty ;
+    rdfs:domain :Risk ; rdfs:range :Equipment ;
+    rdfs:label "applies to" ;
+    rdfs:comment "Range filled in once real motor data existed (was a STUB pointing nowhere). Kept distinct from :hasRiskSource / :occursIn: this says which piece of equipment a Risk is about overall, not which failure mechanism or component caused it." .
+
+
+#################################################################
+## 9. RISK ASSESSMENT METHOD -- FMEA/FMECA (IEC 31010 §B.2.3)
+## Only FMEA/FMECA is implemented; HAZOP and FTA are stub subclasses.
+#################################################################
+
+:RiskAssessmentMethod a owl:Class ;
+    rdfs:subClassOf :RiskAnalysis ;
+    rdfs:label "Risk Assessment Method" ;
+    rdfs:comment "A named IEC 31010 technique used to identify, analyse or evaluate risk. SafeGraph v1 implements only FMEA/FMECA; other subclasses are named stubs for later phases." ;
+    skos:note "IEC 31010:2019 Annex B" .
+
+:FMEA a owl:Class ;
+    rdfs:subClassOf :RiskAssessmentMethod ;
+    rdfs:label "Failure Modes and Effects Analysis" ;
+    rdfs:comment "A team decomposes a system, process or procedure into elements and works out how each element might fail, why, and with what effect." ;
+    skos:note "IEC 31010:2019 §B.2.3.1 -- SafeGraph's chosen v1 risk assessment method." .
+
+:FMECA a owl:Class ;
+    rdfs:subClassOf :FMEA ;
+    rdfs:label "Failure Modes, Effects and Criticality Analysis" ;
+    rdfs:comment "FMEA extended with a criticality step that ranks each failure mode's significance, typically via a consequence/likelihood matrix or a risk priority number." ;
+    skos:note "IEC 31010:2019 §B.2.3.1" .
+
+:HAZOPStudy a owl:Class ;
+    rdfs:subClassOf :RiskAssessmentMethod ;
+    rdfs:label "Hazard and Operability Study" ;
+    rdfs:comment "Not yet populated with instance data. Applies guidewords to a process design to find deviations from intent." ;
+    skos:note "IEC 31010:2019 §B.2.4" .
+
+:FaultTreeAnalysis a owl:Class ;
+    rdfs:subClassOf :RiskAssessmentMethod ;
+    rdfs:label "Fault Tree Analysis" ;
+    rdfs:comment "Not yet populated with instance data. Uses Boolean logic to trace combinations of faults back from a focus event." ;
+    skos:note "IEC 31010:2019 §B.5.7" .
+
+# --- FMEA/FMECA worksheet structure ---
+
+:SystemElement a owl:Class ;
+    rdfs:label "System Element" ;
+    rdfs:comment "One part a piece of equipment, process or procedure is broken into for FMEA analysis -- e.g. a motor bearing, a winding, a maintenance step." ;
+    skos:note "IEC 31010:2019 §B.2.3.1 -- the motor component classes in §11 (:MotorBearing, :TerminalBox, ...) are its subclasses." .
+
+:FailureMode a owl:Class ;
+    rdfs:subClassOf :Event ;
+    rdfs:label "Failure Mode" ;
+    rdfs:comment "The specific way a system element might fail." ;
+    skos:note "IEC 31010:2019 §B.2.3.1" .
+
+:FailureCause a owl:Class ;
+    rdfs:subClassOf :RiskSource ;
+    rdfs:label "Failure Cause" ;
+    rdfs:comment "The mechanism that could produce a given failure mode." ;
+    skos:note "IEC 31010:2019 §B.2.3.1" .
+
+:FailureEffect a owl:Class ;
+    rdfs:subClassOf :Consequence ;
+    rdfs:label "Failure Effect" ;
+    rdfs:comment "The nature of the consequence if a failure mode actually occurs." ;
+    skos:note "IEC 31010:2019 §B.2.3.1" .
+
+:DetectionMethod a owl:Class ;
+    rdfs:label "Detection Method" ;
+    rdfs:comment "How and when a failure mode can be detected -- FMECA gives higher priority to failure modes that are harder to detect." ;
+    skos:note "IEC 31010:2019 §B.2.3.1 Note" .
+
+:CriticalityScoringMethod a owl:Class ;
+    rdfs:label "Criticality Scoring Method" ;
+    rdfs:comment "A way of ranking how significant a failure mode is. FMECA's two most common options are a consequence/likelihood matrix or a risk priority number; SafeGraph v1 uses the matrix." ;
+    skos:note "IEC 31010:2019 §B.2.3.1" .
+
+:RiskPriorityNumber a owl:Class ;
+    rdfs:subClassOf :CriticalityScoringMethod ;
+    rdfs:label "Risk Priority Number" ;
+    rdfs:comment "STUB -- not used in v1. An index formed by multiplying ratings for consequence, likelihood, and difficulty of detection. Kept as a named alternative to the matrix in case v2 needs a more granular score." ;
+    skos:note "IEC 31010:2019 §B.2.3.1 Note" .
+
+# Object properties specific to the FMEA worksheet
+
+:decomposesInto a owl:ObjectProperty ;
+    rdfs:domain :SystemElement ;
+    rdfs:range :SystemElement ;
+    rdfs:label "decomposes into" ;
+    rdfs:comment "Links a system element to its own sub-elements when FMEA is applied at more than one level of breakdown." .
+
+:detectedBy a owl:ObjectProperty ;
+    rdfs:domain :FailureMode ;
+    rdfs:range :DetectionMethod ;
+    rdfs:label "detected by" .
+
+:hasDetectionRating a owl:DatatypeProperty ;
+    rdfs:domain :DetectionMethod ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has detection rating" ;
+    rdfs:comment "Higher values mean harder to detect, per the RPN convention -- only relevant if :RiskPriorityNumber scoring is ever activated." .
+
+# --- FMEA ranges/domains for generic properties ---
+
+:usesMethod a owl:ObjectProperty ;
+    rdfs:domain :RiskAnalysis ;
+    rdfs:range :RiskAssessmentMethod ;
+    rdfs:label "uses method" ;
+    rdfs:comment "Which IEC 31010 technique produced this analysis. Not used by the pilot data: pilot FMEA sessions are typed directly as :FMEA and linked to their risks via :identifiesRisk (§11)." .
+
+:RiskMatrix a owl:Class ;
+    rdfs:subClassOf :CriticalityScoringMethod ;
+    rdfs:label "Risk Matrix" ;
+    rdfs:comment "A tool that ranks and displays risks by defined bands of consequence and likelihood. SafeGraph v1's chosen criticality-scoring step for FMECA -- declared but deliberately never populated in the pilot; see :levelOfRiskStatus / :WithheldJudgment (§12)." ;
+    skos:note "Guide 73 §3.6.1.7 / IEC 31010:2019 §B.10.3" .
+
+#################################################################
+## 10. REGULATORY CONSTRAINT SCHEMA (Layer 1)
+##   entity (Equipment/Activity) -- requires/prohibits/limits --> object
+## Instances live in nr-pilot-constraints.ttl.
+#################################################################
+
+:Activity a owl:Class ;
+    rdfs:label "Activity" ;
+    rdfs:comment "An operational, maintenance, or safety task a worker or organization performs, e.g. de-energizing a circuit, selecting PPE, installing or servicing a coupling. Populated by Layer 1 (NR) and Layer 3 (any manufacturer's manual) sources." .
+
+:ConstraintPredicate a owl:Class ;
+    rdfs:label "Constraint Predicate" ;
+    rdfs:comment "The kind of obligation a regulatory constraint expresses." .
+
+:Requires  a :ConstraintPredicate ; rdfs:label "Requires" .
+:Scopes    a :ConstraintPredicate ; rdfs:label "Scopes" ;
+    rdfs:comment "For definitional clauses that establish which activities/equipment an NR's other requirements apply to, rather than imposing an obligation directly -- e.g. NR-12 defining its 'use phase' to include installation." .
+:Prohibits a :ConstraintPredicate ; rdfs:label "Prohibits" .
+:Limits    a :ConstraintPredicate ; rdfs:label "Limits" .
+
+:RegulatoryConstraint a owl:Class ;
+    rdfs:label "Regulatory Constraint" ;
+    rdfs:comment "A single machine-checkable rule extracted from an NR clause: an equipment or activity, a predicate (requires/prohibits/limits), and an object (a control, a description, or a threshold)." .
+
+:appliesToEquipment a owl:ObjectProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range :Equipment ;
+    rdfs:label "applies to equipment" .
+
+:appliesToActivity a owl:ObjectProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range :Activity ;
+    rdfs:label "applies to activity" .
+
+:hasPredicate a owl:ObjectProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range :ConstraintPredicate ;
+    rdfs:label "has predicate" .
+
+:requiresControl a owl:ObjectProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range :Control ;
+    rdfs:label "requires control" ;
+    rdfs:comment "Populated when the constraint's object is a concrete, already-modeled Control (a PPE item or procedure)." .
+
+:constraintObjectDescription a owl:DatatypeProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range xsd:string ;
+    rdfs:label "constraint object description" ;
+    rdfs:comment "Human-readable statement of what is required/prohibited/limited, always populated even when :requiresControl also applies." .
+
+:sourceClause a owl:DatatypeProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range xsd:string ;
+    rdfs:label "source clause" ;
+    rdfs:comment "The exact NR clause number this constraint was extracted from, e.g. 'NR-10 §10.13.1' -- the grounding/traceability field the evaluation audits." .
+
+:sourceNR a owl:DatatypeProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range xsd:string ;
+    rdfs:label "source NR" .
+
+#################################################################
+## 11. MANUFACTURER-AGNOSTIC LAYER 3 (equipment schema)
+#################################################################
+
+:Manufacturer a owl:Class ;
+    rdfs:label "Manufacturer" ;
+    rdfs:comment "The company whose manual an Equipment, MaintenanceProcedure, or Control instance was extracted from -- e.g. WEG, Bosch, Schneider Electric. Exists purely for provenance; the schema itself never branches on manufacturer." .
+
+:Equipment a owl:Class ;
+    rdfs:label "Equipment" ;
+    rdfs:comment "Top Layer 3 equipment class, populated via :Motor (WEG and ABB pilot instances). Also the range of §10's :appliesToEquipment; NR constraints point at generic placeholder individuals (marked :hasEpistemicStatus :Placeholder) that :genericEquivalentClass maps onto real component classes." .
+
+:genericEquivalentClass a owl:AnnotationProperty ;
+    rdfs:label "generic equivalent class" ;
+    rdfs:comment "Links a Layer-1 generic placeholder Equipment individual (created before any real equipment existed) to the real Layer-3 class it stands in for, e.g. :RotatingMachineryWithPowerTransmission -> :MotorCoupling. Lets retrieval match a RegulatoryConstraint written against a placeholder to a real motor's actual components, instead of the match silently failing because the URIs differ. Added after evaluation found a RegulatoryConstraint (NR-12 SS12.13.1) that never surfaced in retrieval for exactly this reason." .
+
+:Motor a owl:Class ;
+    rdfs:subClassOf :Equipment ;
+    rdfs:label "Motor" ;
+    rdfs:comment "A generic electric motor -- the equipment type this project targets. Deliberately brand-agnostic: a WEG, Bosch, or Schneider motor should all be typed :Motor, distinguished only by :manufacturedBy and :modelDesignation, not by separate classes." .
+
+# Standard motor components (IEC 60034-style terminology).
+
+:MotorFrame     a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Frame / Housing" .
+:Stator         a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Stator" .
+:Rotor          a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Rotor" .
+:MotorShaft     a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Shaft" .
+:MotorBearing   a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Bearing" .
+:TerminalBox    a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Terminal Box" ;
+    rdfs:comment "Where the motor's electrical connections are made -- the component NR-10's de-energization/lockout constraints (§10) attach to most directly." .
+:MotorCoupling  a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Coupling" ;
+    rdfs:comment "Connects the motor shaft to the driven load -- the component NR-12 §12.5.9's power-transmission guarding constraint attaches to." .
+:CoolingFan     a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Cooling Fan" .
+:MotorWindings  a owl:Class ; rdfs:subClassOf :SystemElement ; rdfs:label "Windings" .
+
+:MaintenanceProcedure a owl:Class ;
+    rdfs:label "Maintenance Procedure" ;
+    rdfs:comment "An installation or maintenance procedure taken from a manufacturer's manual (Layer 3); populated for WEG and ABB in the pilot. A subclass of :Control (see below). ISO 45001 lists the application of manufacturers' instructions for equipment among the means of operational control (A.8.1.1 e), alongside legal requirements and other requirements." ;
+    skos:note "ISO 45001:2018 A.8.1.1 e)" .
+
+# NOTE: :InstallationActivity is deliberately used both as a class and as
+# the value of :appliesToActivity / :describesActivity (OWL 2 punning),
+# because the retrieval code matches this exact IRI. Other activities are
+# plain individuals. Kept for compatibility; a future version can add an
+# individual (e.g. inst:Installation a :InstallationActivity) and migrate.
+:InstallationActivity a owl:Class ;
+    rdfs:subClassOf :Activity ;
+    rdfs:label "Installation Activity" ;
+    rdfs:comment "Mounting, aligning, coupling, or wiring a motor into service -- the activity type behind 'how do I safely install this motor', regardless of brand." .
+
+:manufacturedBy a owl:ObjectProperty ;
+    rdfs:domain :Equipment ; rdfs:range :Manufacturer ;
+    rdfs:label "manufactured by" .
+
+:modelDesignation a owl:DatatypeProperty ;
+    rdfs:domain :Equipment ; rdfs:range xsd:string ;
+    rdfs:label "model designation" ;
+    rdfs:comment "The manufacturer's own model/family code, e.g. a WEG W22 frame size or a Bosch series number -- kept as a string so it never needs a schema change to add a new manufacturer's naming convention." .
+
+:sourceManual a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :Equipment :SystemElement :Control :RiskSource :Event :Consequence ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:label "source manual" ;
+    rdfs:comment "Which manual and section this record came from, e.g. 'WEG IOM Manual §4.2' -- the same traceability role :sourceClause plays for NR data (§10), now for Layer 3. Holds the citation ONLY: how it was checked goes in :verificationMethod (§12), so citation strings stay exact and machine-matchable. Domain is a union (equipment, components, controls/procedures, hazards and FMEA causes/modes/effects) -- not a list of separate domains, which RDFS would read as an intersection." .
+
+# --- Equipment / component / procedure links ---
+
+:hasComponent a owl:ObjectProperty ;
+    rdfs:domain :Equipment ; rdfs:range :SystemElement ;
+    rdfs:label "has component" ;
+    rdfs:comment "Top-level link from a piece of equipment to its parts, e.g. a :Motor to its :MotorCoupling. Distinct from :decomposesInto, which is for breaking a SystemElement down further within itself." .
+
+:describesEquipment a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :Control :Hazard ) ] ; rdfs:range :Equipment ;
+    rdfs:label "describes equipment" ;
+    rdfs:comment "Domain is the union of :Control (which includes :MaintenanceProcedure) and :Hazard -- a safety warning or a named hazard needs to say which equipment it's about just as much as a procedure does." .
+
+:describesActivity a owl:ObjectProperty ;
+    rdfs:domain :MaintenanceProcedure ; rdfs:range :Activity ;
+    rdfs:label "describes activity" ;
+    rdfs:comment "The activity type this step belongs to -- the same individual an applicable :RegulatoryConstraint's :appliesToActivity would point to, which is what lets retrieval join Layer 1 (regulation) and Layer 3 (manual) on a shared Activity node." .
+
+:stepNumber a owl:DatatypeProperty ;
+    rdfs:domain :MaintenanceProcedure ; rdfs:range xsd:integer ;
+    rdfs:label "step number" .
+
+:stepText a owl:DatatypeProperty ;
+    rdfs:domain :MaintenanceProcedure ; rdfs:range xsd:string ;
+    rdfs:label "step text" ;
+    rdfs:comment "The actual instruction text for this step, in the manufacturer's own words (paraphrased on ingestion, not quoted verbatim, per standard copyright handling for extracted source material)." .
+
+:MaintenanceProcedure rdfs:subClassOf :Control .
+# A maintenance procedure is a :Control (Guide 73: "measure that modifies risk").
+
+:appliesToComponent a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :Control :Hazard ) ] ; rdfs:range :SystemElement ;
+    rdfs:label "applies to component" ;
+    rdfs:comment "Finer-grained than :describesEquipment -- which specific part (e.g. the bearing, not just 'the motor') this procedure, control or hazard targets. :Hazard added to the domain because both pilot terminal-box hazards use it." .
+
+:occursIn a owl:ObjectProperty ;
+    rdfs:domain :FailureMode ; rdfs:range :SystemElement ;
+    rdfs:label "occurs in" ;
+    rdfs:comment "Which system element exhibits this failure mode -- closes the FMEA loop (§9) so a query can go SystemElement -> FailureMode, not just FailureMode -> Event-chain in the abstract." .
+
+:intervalHours a owl:DatatypeProperty ;
+    owl:deprecated true ;
+    rdfs:domain :MaintenanceProcedure ; rdfs:range xsd:integer ;
+    rdfs:label "interval hours (deprecated)" ;
+    rdfs:comment "DEPRECATED in 0.3: it was used for two different quantities -- a regreasing interval (WEG) and the grease life of a sealed, never-regreased bearing (ABB) -- which invited a language model to compare them. Use :regreasingIntervalHours or :lubricationLifeHours instead." .
+
+:regreasingIntervalHours a owl:DatatypeProperty ;
+    rdfs:domain :MaintenanceProcedure ; rdfs:range xsd:integer ;
+    rdfs:label "regreasing interval hours" ;
+    rdfs:comment "Operating hours between repetitions of a relubrication procedure on a regreasable bearing, as the source manual states it, under the conditions given in the procedure's own text." .
+
+:lubricationLifeHours a owl:DatatypeProperty ;
+    rdfs:domain :MaintenanceProcedure ; rdfs:range xsd:integer ;
+    rdfs:label "lubrication life hours" ;
+    rdfs:comment "Expected grease life, in duty hours, of a permanently greased (sealed) bearing that is never regreased, as the source manual states it. NOT a repetition interval and NOT comparable with :regreasingIntervalHours." .
+
+:description a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :Control :RiskSource :Event :Consequence :CoverageGapRecord ) ] ; rdfs:range xsd:string ;
+    rdfs:label "description" ;
+    rdfs:comment "Human-readable content of a Control that isn't a multi-step procedure (e.g. a single safety warning), or of a hazard or FMEA cause/mode/effect -- the same role :stepText plays for procedures and :constraintObjectDescription plays for regulatory constraints. Paraphrased from the source, not quoted." .
+
+:identifiesRisk a owl:ObjectProperty ;
+    rdfs:domain :RiskAssessment ; rdfs:range :Risk ;
+    rdfs:label "identifies risk" ;
+    rdfs:comment "Links an assessment activity (e.g. a specific FMEA session) to the risks it produced -- lets a query find which analysis a given Risk came from, and by extension which method (§9) grounded it." .
+
+:implementsRequirementOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf rdfs:seeAlso ;
+    rdfs:domain :Control ; rdfs:range :RegulatoryConstraint ;
+    rdfs:label "implements requirement of" ;
+    rdfs:comment "A manufacturer's procedure supplies the concrete content (e.g. the interval) that a regulatory constraint delegates to the manufacturer -- e.g. NR-12 §12.11.1 'maintain per the manufacturer's periodicity'. Replaces a :requiresControl link from the constraint to ONE manufacturer's procedure, which made a generic legal obligation point at WEG data only. Each use is ALSO asserted as plain rdfs:seeAlso in the instance files, because the current retrieval code does not apply subproperty reasoning." .
+
+#################################################################
+## 12. EPISTEMIC STATUS
+## Default rule: an instance with :sourceClause or :sourceManual and no
+## :hasEpistemicStatus is a :CitedFact (derived, not asserted).
+#################################################################
+
+:EpistemicStatus a owl:Class ;
+    rdfs:label "Epistemic Status" ;
+    rdfs:comment "What kind of claim a node in the graph represents, and therefore how much a generated answer may rely on it." .
+
+:CitedFact a :EpistemicStatus ; rdfs:label "Cited fact" ;
+    rdfs:comment "Extracted from a named source and carrying an exact citation (:sourceClause or :sourceManual). The default for any node with a citation and no other status." .
+:FlaggedAssumption a :EpistemicStatus ; rdfs:label "Flagged assumption" ;
+    rdfs:comment "A modeling assumption the authors made and no source states. Facts that rest on it must be presented as conditional, never as asserted." .
+:SupersededAssumption a :EpistemicStatus ; rdfs:label "Superseded assumption" ;
+    rdfs:comment "A former assumption that a later extraction found stated in a source; :supersededBy points at that source's node. Kept, not deleted, so the history of how the graph's certainty changed stays auditable." .
+:Placeholder a :EpistemicStatus ; rdfs:label "Placeholder" ;
+    rdfs:comment "A generic stand-in node (equipment or control) created from a regulatory text's wording before any real Layer 3 instance existed. Its content comes from the constraint it is derived from (:derivedFromConstraint), not from a citation of its own." .
+:KnownCoverageGap a :EpistemicStatus ; rdfs:label "Known coverage gap" ;
+    rdfs:comment "A part of a source corpus that is known NOT to have been extracted. Absence of a fact in that part means 'not looked at', not 'not required'." .
+:WithheldJudgment a :EpistemicStatus ; rdfs:label "Withheld judgment" ;
+    rdfs:comment "A value deliberately left empty because supplying it requires a domain expert's judgment the sources do not provide (e.g. criticality / level of risk). Distinguishes 'withheld on purpose' from 'not done yet'." .
+:PendingAuthorization a :EpistemicStatus ; rdfs:label "Pending authorization" ;
+    rdfs:comment "A human judgment call made during construction (an entity merge, a cross-source correspondence, a cross-layer mapping) that a qualified reviewer has not yet authorized." .
+:Authorized a :EpistemicStatus ; rdfs:label "Authorized" ;
+    rdfs:comment "A decision that a named qualified reviewer has signed off (:authorizedBy, :authorizedOn). No node in the pilot has this status yet." .
+
+:hasEpistemicStatus a owl:ObjectProperty ;
+    rdfs:domain owl:Thing ; rdfs:range :EpistemicStatus ;
+    rdfs:label "has epistemic status" ;
+    rdfs:comment "Domain is owl:Thing on purpose: any node can carry a status." .
+
+:levelOfRiskStatus a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasEpistemicStatus ;
+    rdfs:domain :Risk ; rdfs:range :EpistemicStatus ;
+    rdfs:label "level of risk status" ;
+    rdfs:comment "Status of a Risk's :hasLevelOfRisk value specifically -- the Risk itself is a cited FMEA chain, but its criticality is withheld." .
+
+:withheldReason a owl:DatatypeProperty ;
+    rdfs:domain :Risk ; rdfs:range xsd:string ;
+    rdfs:label "withheld reason" .
+
+:ModelingAssumption a owl:Class ;
+    rdfs:label "Modeling Assumption" ;
+    rdfs:comment "An assumption retrieval relies on that no source states. Stored as data so retrieval can read it from the graph, a reviewer can list them all, and an assumption can be marked superseded when a source is found." .
+
+:assumesActivity a owl:ObjectProperty ;
+    rdfs:domain :ModelingAssumption ; rdfs:range :Activity ;
+    rdfs:label "assumes activity" ;
+    rdfs:comment "The generic activity that motor installation/maintenance work is assumed to be an instance of. Constraints that apply to this activity are retrieved for motor queries only under this assumption." .
+
+:supersededBy a owl:ObjectProperty ;
+    rdfs:domain :ModelingAssumption ; rdfs:range :RegulatoryConstraint ;
+    rdfs:label "superseded by" ;
+    rdfs:comment "The cited constraint that turned this assumption into a stated fact." .
+
+:derivedFromConstraint a owl:ObjectProperty ;
+    rdfs:domain owl:Thing ; rdfs:range :RegulatoryConstraint ;
+    rdfs:label "derived from constraint" ;
+    rdfs:comment "For a :Placeholder node: the constraint whose text it was created from -- traceability without copying the constraint's citation onto the placeholder." .
+
+:CoverageGapRecord a owl:Class ;
+    rdfs:label "Coverage Gap Record" ;
+    rdfs:comment "Records a part of a source that has not been extracted." .
+
+:concernsSource a owl:DatatypeProperty ;
+    rdfs:domain :CoverageGapRecord ; rdfs:range xsd:string ;
+    rdfs:label "concerns source" .
+
+:EntityResolutionDecision a owl:Class ;
+    rdfs:label "Entity Resolution Decision" ;
+    rdfs:comment "A construction-time judgment that statements from different sources refer to the same thing (merged into one node) or correspond to each other (kept as separate, linked nodes)." .
+
+:MappingDecision a owl:Class ;
+    rdfs:label "Mapping Decision" ;
+    rdfs:comment "A construction-time judgment that links a node in one layer to a node in another, e.g. a manufacturer procedure to the regulatory constraint it implements." .
+
+:DecisionOutcome a owl:Class ;
+    rdfs:label "Decision Outcome" .
+:MergedIntoSharedNode a :DecisionOutcome ; rdfs:label "Merged into one shared node" .
+:LinkedAsCorresponding a :DecisionOutcome ; rdfs:label "Kept as separate nodes, linked as corresponding" .
+:LinkedAcrossLayers a :DecisionOutcome ; rdfs:label "Linked across layers" .
+
+:hasOutcome a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :EntityResolutionDecision :MappingDecision ) ] ; rdfs:range :DecisionOutcome ;
+    rdfs:label "has outcome" .
+
+:concernsNode a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :EntityResolutionDecision :MappingDecision ) ] ;
+    rdfs:range owl:Thing ;
+    rdfs:label "concerns node" ;
+    rdfs:comment "Each node the decision merged or linked. Range is owl:Thing: decisions can involve any kind of node." .
+
+:rationale a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :EntityResolutionDecision :MappingDecision ) ] ; rdfs:range xsd:string ;
+    rdfs:label "rationale" .
+
+:authorizedBy a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :EntityResolutionDecision :MappingDecision ) ] ; rdfs:range xsd:string ;
+    rdfs:label "authorized by" ;
+    rdfs:comment "Name and qualification of the reviewer who authorized a decision. Empty for every pilot decision." .
+
+:authorizedOn a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :EntityResolutionDecision :MappingDecision ) ] ; rdfs:range xsd:date ;
+    rdfs:label "authorized on" .
+
+:VerificationMethod a owl:Class ;
+    rdfs:label "Verification Method" ;
+    rdfs:comment "How an extracted value was checked against its source." .
+:VisualInspectionOfRenderedPage a :VerificationMethod ;
+    rdfs:label "Visual inspection of the rendered source page" ;
+    rdfs:comment "The source page was rendered as an image and the value read from it, because plain-text extraction does not preserve the column alignment of that table." .
+
+:verificationMethod a owl:ObjectProperty ;
+    rdfs:domain owl:Thing ; rdfs:range :VerificationMethod ;
+    rdfs:label "verification method" ;
+    rdfs:comment "Asserted only where a specific extra check was actually performed; its absence does NOT mean the value is unverified, only that no method beyond first-pass extraction is recorded." .
+
+#################################################################
+## 13. OCCUPATIONAL HEALTH AND SAFETY MANAGEMENT (ISO 45001:2018)
+##
+## Only the parts of ISO 45001 that bear on equipment maintenance
+## instructions are formalized: the terms that refine Guide 73 for
+## injury and ill health (§3), the factors hazard identification must
+## consider (§6.1.2.1), the hierarchy of controls (§8.1.2, with the
+## Annex A.8.1.2 examples), and incidents, nonconformities and
+## corrective action (§3.34-3.36, §10.2). ISO 45001's requirements on
+## an organization (context, leadership, policy, audit, review) are
+## not modeled: the graph models no organization. This is recorded as
+## a :CoverageGapRecord in iso45001-classification.ttl.
+##
+## ISO 45001 builds on Guide 73 (its §3.20 notes cite Guide 73 §3.5.1.3,
+## §3.6.1.1, §3.6.1.3), so its terms are subclasses of the §1 classes.
+#################################################################
+
+:sourceStandardClause a owl:DatatypeProperty ;
+    rdfs:domain owl:Thing ; rdfs:range xsd:string ;
+    rdfs:label "source standard clause" ;
+    rdfs:comment "Exact clause of a standard or regulation that a schema element or controlled-vocabulary individual formalizes, e.g. 'ISO 45001:2018 §8.1.2(c)' or 'NR-01 §1.4.1(g)(I)'. Used where :sourceClause (whose domain is :RegulatoryConstraint) does not apply; included in the reference text against which cited authorities are checked." .
+
+## --- Terms (§3) ---
+
+:OHSHazard a owl:Class ;
+    rdfs:subClassOf :Hazard ;
+    rdfs:label "OH&S Hazard" ;
+    rdfs:comment "A source with a potential to cause injury and ill health; includes hazardous situations and circumstances with the potential for exposure leading to injury and ill health. Narrower than Guide 73's hazard (any source of potential harm): an equipment-damage hazard is a :Hazard but not an :OHSHazard." ;
+    :sourceStandardClause "ISO 45001:2018 §3.19" .
+
+:OHSRisk a owl:Class ;
+    rdfs:subClassOf :Risk ;
+    rdfs:label "OH&S Risk" ;
+    rdfs:comment "Combination of the likelihood of occurrence of a work-related hazardous event or exposure and the severity of injury and ill health it can cause. The pilot's FMEA risks (bearing failure, downtime, shaft breakage) are equipment risks and are deliberately not typed as OH&S risks, although some can lead to one." ;
+    :sourceStandardClause "ISO 45001:2018 §3.21" .
+
+:OHSOpportunity a owl:Class ;
+    rdfs:label "OH&S Opportunity" ;
+    rdfs:comment "A circumstance or set of circumstances that can lead to improvement of OH&S performance." ;
+    :sourceStandardClause "ISO 45001:2018 §3.22" .
+
+:InjuryAndIllHealth a owl:Class ;
+    rdfs:subClassOf :Consequence ;
+    rdfs:label "Injury and Ill Health" ;
+    rdfs:comment "Adverse effect on the physical, mental or cognitive condition of a person, including occupational disease, illness and death." ;
+    :sourceStandardClause "ISO 45001:2018 §3.18" .
+
+:Incident a owl:Class ;
+    rdfs:subClassOf :Event ;
+    rdfs:label "Incident" ;
+    rdfs:comment "An occurrence arising out of, or in the course of, work that could or does result in injury and ill health. An incident can occur with or without a nonconformity." ;
+    :sourceStandardClause "ISO 45001:2018 §3.35" .
+
+:Accident a owl:Class ;
+    rdfs:subClassOf :Incident ;
+    rdfs:label "Accident" ;
+    rdfs:comment "An incident where injury and ill health occurs." ;
+    :sourceStandardClause "ISO 45001:2018 §3.35 Note 1" .
+
+:NearMiss a owl:Class ;
+    rdfs:subClassOf :Incident ;
+    owl:disjointWith :Accident ;
+    rdfs:label "Near Miss" ;
+    rdfs:comment "An incident where no injury and ill health occurs but which has the potential to do so (also 'near-hit', 'close call'). Corresponds to Guide 73's event without consequences (§3.5.1.3 Note 4)." ;
+    :sourceStandardClause "ISO 45001:2018 §3.35 Note 2" .
+
+:Nonconformity a owl:Class ;
+    rdfs:label "Nonconformity" ;
+    rdfs:comment "Non-fulfilment of a requirement -- of ISO 45001, or of OH&S management-system requirements the organization sets for itself." ;
+    :sourceStandardClause "ISO 45001:2018 §3.34" .
+
+:CorrectiveAction a owl:Class ;
+    rdfs:subClassOf :RiskTreatment ;
+    rdfs:label "Corrective Action" ;
+    rdfs:comment "Action to eliminate the cause(s) of a nonconformity or an incident and to prevent recurrence. Determined in accordance with the hierarchy of controls and the management of change (§10.2 d)." ;
+    :sourceStandardClause "ISO 45001:2018 §3.36" .
+
+:LegalOrOtherRequirement a owl:Class ;
+    rdfs:label "Legal Requirement or Other Requirement" ;
+    rdfs:comment "A legal requirement an organization has to comply with, or another requirement it has to or chooses to comply with. ISO 45001 requires a process to determine, access and apply them (§6.1.3). Every NR constraint is one." ;
+    :sourceStandardClause "ISO 45001:2018 §3.9" .
+
+:RegulatoryConstraint rdfs:subClassOf :LegalOrOtherRequirement .
+
+:Competence a owl:Class ;
+    rdfs:label "Competence" ;
+    rdfs:comment "Ability to apply knowledge and skills to achieve intended results. NR-10 and NR-12 qualification and training clauses are legal requirements about competence (ISO 45001 §7.2)." ;
+    :sourceStandardClause "ISO 45001:2018 §3.23" .
+
+:Worker a owl:Class ;
+    rdfs:label "Worker" ;
+    rdfs:comment "A person performing work or work-related activities under the control of the organization, including contractors and agency workers to the extent the organization shares control." ;
+    :sourceStandardClause "ISO 45001:2018 §3.3" .
+
+## --- Hazard identification (§6.1.2.1) ---
+
+:HazardIdentificationFactor a owl:Class ;
+    rdfs:label "Hazard Identification Factor" ;
+    rdfs:comment "One of the matters ISO 45001 requires an ongoing, proactive hazard identification process to take into account (§6.1.2.1 a-h)." ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1" .
+
+:identifiedUnderFactor a owl:ObjectProperty ;
+    rdfs:domain :Hazard ; rdfs:range :HazardIdentificationFactor ;
+    rdfs:label "identified under factor" ;
+    rdfs:comment "The §6.1.2.1 factor under which a hazard falls, i.e. what a hazard identification process would have to consider to find it. A classification judgment (see iso45001-classification.ttl)." .
+
+:HIF_WorkOrganization a :HazardIdentificationFactor ; rdfs:label "How work is organized, social factors, leadership and culture" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 a)" .
+:HIF_EquipmentAndWorkplace a :HazardIdentificationFactor ;
+    rdfs:label "Routine and non-routine activities: infrastructure, equipment, materials, substances, physical conditions" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 b) 1)" .
+:HIF_LifecycleIncludingMaintenance a :HazardIdentificationFactor ;
+    rdfs:label "Routine and non-routine activities: design, production, assembly, construction, service delivery, maintenance, disposal" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 b) 2)" .
+:HIF_HumanFactors a :HazardIdentificationFactor ; rdfs:label "Human factors" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 b) 3)" .
+:HIF_HowWorkIsPerformed a :HazardIdentificationFactor ; rdfs:label "How the work is performed" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 b) 4)" .
+:HIF_PastIncidents a :HazardIdentificationFactor ; rdfs:label "Past relevant incidents, including emergencies, and their causes" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 c)" .
+:HIF_PotentialEmergencies a :HazardIdentificationFactor ; rdfs:label "Potential emergency situations" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 d)" .
+:HIF_People a :HazardIdentificationFactor ; rdfs:label "People with access to or in the vicinity of the workplace" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 e)" .
+:HIF_DesignOfWorkAndMachinery a :HazardIdentificationFactor ;
+    rdfs:label "Design of work areas, processes, installations, machinery/equipment and operating procedures" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 f) 1)" .
+:HIF_Changes a :HazardIdentificationFactor ; rdfs:label "Actual or proposed changes (see management of change)" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 g)" .
+:HIF_NewKnowledge a :HazardIdentificationFactor ; rdfs:label "Changes in knowledge of, and information about, hazards" ;
+    :sourceStandardClause "ISO 45001:2018 §6.1.2.1 h)" .
+
+## --- Hierarchy of controls (§8.1.2, examples from A.8.1.2) ---
+
+:ControlHierarchyLevel a owl:Class ;
+    rdfs:label "Control Hierarchy Level" ;
+    rdfs:comment "A level of ISO 45001's hierarchy of controls for eliminating hazards and reducing OH&S risks. Each level is considered less effective than the one before it, and several are usually combined (A.8.1.2). ISO 45001 requires the hierarchy when planning action (§6.1.4) and when determining corrective action (§10.2 d)." ;
+    :sourceStandardClause "ISO 45001:2018 §8.1.2" .
+
+:ClassifiedInVocabulary a :DecisionOutcome ;
+    rdfs:label "Classified against a controlled vocabulary" ;
+    rdfs:comment "Outcome of a decision that places a node in a standard's classification, e.g. a control in the ISO 45001 hierarchy of controls." .
+
+:hierarchyRank a owl:DatatypeProperty ;
+    rdfs:domain :PreventionLevel ; rdfs:range xsd:integer ;
+    rdfs:label "hierarchy rank" ;
+    rdfs:comment "Position within its hierarchy, 1 = highest priority (most effective). ISO 45001: 1 elimination ... 5 PPE." .
+
+:hierarchyLevel a owl:ObjectProperty ;
+    rdfs:domain :Control ; rdfs:range :ControlHierarchyLevel ;
+    rdfs:label "hierarchy level" ;
+    rdfs:comment "Where a control sits in the ISO 45001 hierarchy of controls. Assigning a level is a classification judgment, recorded as a :MappingDecision pending authorization (iso45001-classification.ttl)." .
+
+:Elimination a :ControlHierarchyLevel ;
+    rdfs:label "Elimination" ; :hierarchyRank 1 ;
+    rdfs:comment "Eliminate the hazard. Examples: removing the hazard; stopping using hazardous chemicals; removing fork-lift trucks from an area." ;
+    :sourceStandardClause "ISO 45001:2018 §8.1.2 a); A.8.1.2 a)" .
+:Substitution a :ControlHierarchyLevel ;
+    rdfs:label "Substitution" ; :hierarchyRank 2 ;
+    rdfs:comment "Substitute with less hazardous processes, operations, materials or equipment. Examples: water-based instead of solvent-based paint; lowering voltage requirements for equipment." ;
+    :sourceStandardClause "ISO 45001:2018 §8.1.2 b); A.8.1.2 b)" .
+:EngineeringControl a :ControlHierarchyLevel ;
+    rdfs:label "Engineering controls and reorganization of work" ; :hierarchyRank 3 ;
+    rdfs:comment "Isolating people from the hazard; collective protective measures such as isolation, machine guarding and ventilation; guard rails; reorganizing work." ;
+    :sourceStandardClause "ISO 45001:2018 §8.1.2 c); A.8.1.2 c)" .
+:AdministrativeControl a :ControlHierarchyLevel ;
+    rdfs:label "Administrative controls, including training" ; :hierarchyRank 4 ;
+    rdfs:comment "Periodic safety equipment inspections; training and induction; coordination with subcontractors; instructions to workers; changes in work patterns; health surveillance." ;
+    :sourceStandardClause "ISO 45001:2018 §8.1.2 d); A.8.1.2 d)" .
+:PersonalProtectiveEquipmentLevel a :ControlHierarchyLevel ;
+    rdfs:label "Personal protective equipment" ; :hierarchyRank 5 ;
+    rdfs:comment "Adequate PPE, including clothing and instructions for its use and maintenance. In many countries PPE must be provided at no cost to workers (§8.1.2 NOTE), as NR-06 §6.5.1(c) requires in Brazil." ;
+    :sourceStandardClause "ISO 45001:2018 §8.1.2 e); A.8.1.2 e)" .
+
+#################################################################
+## 14. PREVENTION HIERARCHIES OF THE NRs, ALIGNED WITH ISO 45001
+##
+## Brazilian regulation fixes its own priority orders for prevention
+## measures, binding where ISO 45001 is voluntary:
+##   NR-01 §1.4.1(g)   elimination -> collective -> administrative -> individual
+##   NR-10 §10.5       elimination by de-energization (§10.5.1) -> collective
+##                     (§10.6) -> administrative (§10.7) -> individual (§10.11)
+##   NR-12 §12.1.8     collective -> administrative -> individual
+##   NR-15 §15.4.1     general measures (within tolerance limits) -> PPE
+##   NR-35 §35.5.2     avoid work at height -> eliminate fall risk ->
+##                     minimize fall consequences
+## None has a separate substitution level; "proteção coletiva" is the
+## counterpart of ISO 45001's engineering controls. Each level is linked
+## to the ISO 45001 level it corresponds to; each such alignment is a
+## construction judgment recorded as a :MappingDecision pending review
+## (iso45001-classification.ttl). The NR levels themselves are in
+## nr-pilot-constraints.ttl.
+#################################################################
+
+:PreventionHierarchy a owl:Class ;
+    rdfs:label "Prevention Hierarchy" ;
+    rdfs:comment "An ordered set of kinds of prevention measure that a standard or regulation requires to be applied in priority order." .
+
+:PreventionLevel a owl:Class ;
+    rdfs:label "Prevention Level" ;
+    rdfs:comment "One level of a prevention hierarchy, ranked by :hierarchyRank within its :inHierarchy." .
+
+:ControlHierarchyLevel rdfs:subClassOf :PreventionLevel .
+
+:ISO45001_HierarchyOfControls a :PreventionHierarchy ;
+    rdfs:label "ISO 45001 hierarchy of controls" ;
+    :sourceStandardClause "ISO 45001:2018 §8.1.2" .
+
+:inHierarchy a owl:ObjectProperty ;
+    rdfs:domain :PreventionLevel ; rdfs:range :PreventionHierarchy ;
+    rdfs:label "in hierarchy" .
+
+:Elimination :inHierarchy :ISO45001_HierarchyOfControls .
+:Substitution :inHierarchy :ISO45001_HierarchyOfControls .
+:EngineeringControl :inHierarchy :ISO45001_HierarchyOfControls .
+:AdministrativeControl :inHierarchy :ISO45001_HierarchyOfControls .
+:PersonalProtectiveEquipmentLevel :inHierarchy :ISO45001_HierarchyOfControls .
+
+:alignedWithISOLevel a owl:ObjectProperty ;
+    rdfs:domain :PreventionLevel ; rdfs:range :ControlHierarchyLevel ;
+    rdfs:label "aligned with ISO level" ;
+    rdfs:comment "The ISO 45001 §8.1.2 level an NR prevention level corresponds to. A judgment, recorded as a :MappingDecision." .
+
+:establishesHierarchy a owl:ObjectProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range :PreventionHierarchy ;
+    rdfs:label "establishes hierarchy" ;
+    rdfs:comment "The clause that sets a prevention hierarchy's priority order." .
+
+:requiresMeasureAtLevel a owl:ObjectProperty ;
+    rdfs:domain :RegulatoryConstraint ; rdfs:range :ControlHierarchyLevel ;
+    rdfs:label "requires measure at level" ;
+    rdfs:comment "The ISO 45001 level of the measure a constraint requires (e.g. machine guarding -> engineering control). A classification judgment recorded as a :MappingDecision, supported by the NR's own words where they say it (NR-10 §10.5.1 calls de-energization elimination)." .
+
+:supportedByConstraint a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( :EntityResolutionDecision :MappingDecision ) ] ;
+    rdfs:range :RegulatoryConstraint ;
+    rdfs:label "supported by constraint" ;
+    rdfs:comment "A clause whose own wording supports the decision. A decision with this link rests on the regulation's text; one without it rests on the builder's judgment alone. Both still await review." .
