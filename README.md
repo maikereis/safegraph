@@ -1,8 +1,61 @@
-# SafeGraph QA
+# SafeGraph
 
-Ask "how do I safely install/maintain this motor" through three
-question-answering pipelines, using the same model and the same questions,
-and compare their answers with the same metrics:
+*A knowledge graph for safer maintenance instructions. It records not only what the sources say, but how well each piece of knowledge is known.*
+
+[Paper (PDF)](docs/paper/safegraph.pdf) · [Quick start](#quick-start) · [Cite this](#cite-this)
+
+## The idea in one minute
+
+Language models are increasingly asked to answer from documents, and a citation is meant to make the answer trustworthy. In safety-critical work, such as maintaining an electric motor, a correct citation is not enough. Even when the source is cited, three things go wrong:
+
+1. **Right value, wrong condition.** The WEG manual gives a regreasing interval and amount, but only for horizontal mounting. An answer can cite the right page and still apply it to a vertical motor.
+2. **Invented judgment.** No source gives the severity rating of a bearing failure, because it takes an expert's judgment. A model tends to produce a plausible number anyway.
+3. **A gap read as "no requirement".** The manual does not state a tightening torque, and the assistant concludes that there is none.
+
+SafeGraph's answer is to **store the epistemic status of every node as graph data**: a cited fact, a flagged modeling assumption, a placeholder, a known coverage gap, a judgment deliberately withheld, or a decision pending authorization. The statuses travel in the prompt, so the model sees what is known, under which conditions, and what no source defines. The evaluation audits them too.
+
+The graph is a pilot, built from 13 Brazilian occupational-safety regulations (NRs) and the manuals of two motor makers (WEG and ABB), under a schema derived from ISO Guide 73, ISO 31000, FMEA (IEC 31010) and ISO 45001. Motor maintenance is the testbed. The idea, recording the conditions and limits of knowledge, is not specific to motors.
+
+## What the experiments show
+
+Eight pipelines answer the same 90 questions with six small open-weight models (3 to 4 billion parameters, run locally through Ollama), five repeats each. The headline metric is **correct behavior**: a pass/fail check per answer, reported as the proportion of answers that pass (accuracy). It is not precision, recall or F1, because each question has a single expected behavior. Headline numbers use the 60-question test split.
+
+* **Overall, the graph ties a strong text baseline.** Hybrid RAG scores 0.66 and the graph 0.65 (p = 0.99); with no context, 0.35.
+* **Accuracy follows coverage.** When the needed fact is in the graph, the graph scores 0.84 and hybrid RAG 0.51. When only the full text holds it, hybrid RAG wins, 0.79 to 0.26.
+* **The gain does not depend on the model.** On questions whose fact is in the graph, the graph beats plain vector retrieval with all six models, by 33 to 49 points (38 pooled).
+* **Statuses matter where no source answers.** Removing statuses and gaps from the prompt lowers accuracy on those questions from 0.78 to 0.66.
+* **An exact citation is not a correct answer.** Citing by fact ID raises citation faithfulness from 82% to 92%, but correct behavior falls from 0.65 to 0.61.
+
+This is preliminary work on a pilot graph with no domain-expert review; see [Known limitations](#known-limitations) and the paper's Section VI before reading more into these numbers.
+
+## Quick start
+
+```bash
+uv sync                      # creates .venv with the project and the dev group
+cp .env.example .env         # check the model tag, pin OLLAMA_VERSION
+docker compose up -d         # Ollama + one-off model pull (see Setup)
+
+uv run safegraph-qa ask "How to install this WEG motor"      # graph-rag by default
+uv run safegraph-qa compare --output results/run1            # all pipelines x 90 questions
+```
+
+[Setup](#setup) has the details (GPU, embedding model, data folders), and [Usage](#usage) lists every command. The tests need neither network access nor Ollama (`uv run pytest`).
+
+## Repository map
+
+| Path | What is there |
+|---|---|
+| `docs/paper/` | the paper (PDF) |
+| `data/ontology/` | the ontology and the pilot graph (Turtle) |
+| `data/questions/test_suite.json` | the 90 questions, each with its source-verified expectation |
+| `data/queries/`, `data/shapes/` | SPARQL queries and SHACL rules |
+| `src/safegraph_qa/` | the pipelines, retrieval, evaluation and comparison code (see [Architecture](#architecture)) |
+| `scripts/` | question-set builder, run analysis and plotting |
+| `tests/` | unit and end-to-end tests with a fixture graph and corpus |
+
+## The pipelines
+
+Each pipeline answers the same questions with the same model; the comparison is in the metrics below.
 
 | Pipeline | Name | Retrieval | Citations |
 |---|---|---|---|
@@ -622,3 +675,18 @@ neither network access nor Ollama.
   WEG/ABB manuals here are English.
 * **No risk scores and no expert sign-off.** Every answer is a draft for a
   safety engineer to check.
+
+## Cite this
+
+If you use SafeGraph, the question set or the evaluation code, please cite the paper (a preprint, in the repository at [`docs/paper/safegraph.pdf`](docs/paper/safegraph.pdf)):
+
+```bibtex
+@misc{reis2026safegraph,
+  title        = {{SafeGraph}: Beyond Provenance in Grounded Maintenance Instructions.
+                  A Risk-Aware Knowledge Graph that Records the Conditions and Limits of Knowledge},
+  author       = {Reis, Maike Rodrigo Alcantara and Zanchettin, Cleber},
+  year         = {2026},
+  howpublished = {\url{https://github.com/maikereis/safegraph}},
+  note         = {Work in progress on a pilot graph}
+}
+```
